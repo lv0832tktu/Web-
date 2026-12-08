@@ -36,6 +36,7 @@ export async function exportWebsite(input: Project) {
     schemaVersion: project.schemaVersion,
     project: { id: project.id, name: project.name, type: project.type, updatedAt: project.updatedAt },
     assets: ids.map(id => ({ ...project.assets[id], path: urls[id] })),
+    productFacts: (project.research?.facts ?? []).filter(fact => fact.status !== 'needs-confirmation' && fact.field !== 'image'),
     sources: active.flatMap(section => section.sources.map(url => ({ sectionId: section.id, url }))),
   }, null, 2))
   files['README.txt'] = strToU8(

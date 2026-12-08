@@ -21,10 +21,11 @@ function TextField({ label, value, commit, max, multiline = false }: {
   return <Field label={label}>{multiline ? <textarea rows={3} {...common} /> : <input {...common} />}</Field>
 }
 
-export function Inspector({ section, project, update, updateProject, upload, action }: {
+export function Inspector({ section, project, update, updateProject, upload, action, generate }: {
   section: Section | undefined; project: Project; update: (changes: Partial<Section>) => void
   updateProject: (update: (project: Project) => Project) => void
   upload: (id: string, file: File, license: string) => Promise<void>
+  generate: () => void
   action: (action: 'up' | 'down' | 'duplicate' | 'hide' | 'delete') => void
 }) {
   const [tab, setTab] = useState<'content' | 'style'>('content')
@@ -61,6 +62,7 @@ export function Inspector({ section, project, update, updateProject, upload, act
         {!navigation && text('本文', 'body', 4000, true)}
         {library[section.type].image && <details open={!!asset} className="settings">
           <summary>画像</summary>
+          <button className="button" onClick={generate}>このセクションの画像を生成</button>
           {asset && <>
             <p className="asset-name">{asset.name} · {asset.width} × {asset.height}</p>
             {text('代替テキスト', 'alt', 500)}

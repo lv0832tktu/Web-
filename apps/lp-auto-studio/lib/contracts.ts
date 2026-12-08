@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { generationAsset } from './generation/schema'
+import { researchSchema } from './research/schema'
 
 export const sectionTypes = [
   'Header', 'Hero', 'CampaignBanner', 'ProductRail', 'BrandStory', 'Benefits',
@@ -21,6 +23,7 @@ export const assetSchema = z.object({
   source: z.string().min(1).max(2048),
   license: z.string().min(1).max(512),
   createdAt: z.iso.datetime(),
+  generation: generationAsset.optional(),
 })
 export const sectionSchema = z.object({
   id: z.uuid(),
@@ -60,6 +63,7 @@ export const projectSchema = z.object({
     onPrimary: color,
     typography: z.enum(['serif', 'sans']),
   }),
+  research: researchSchema.optional(),
   assets: z.record(z.uuid(), assetSchema),
   order: z.array(z.uuid()).max(100),
   sections: z.record(z.uuid(), sectionSchema),

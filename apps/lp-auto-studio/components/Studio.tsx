@@ -1,9 +1,10 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import { arrayMove } from '@dnd-kit/sortable'
 import { Check, ChevronDown, Clock3, Download, FolderOpen, Layers3, Monitor, Plus, Redo2, Smartphone, Tablet, Undo2, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { projectSchema, sectionTypes, type Project, type Section, type SectionType } from '../lib/contracts'
+import { projectSchema, sectionTypes, type Asset, type Project, type Section, type SectionType } from '../lib/contracts'
 import { useEditor } from '../lib/editor-store'
 import { inspectImage } from '../lib/images'
 import { library, newProject, newSection } from '../lib/library'
@@ -11,8 +12,11 @@ import { listDrafts, saveDraft, saveImage, versions } from '../lib/storage'
 import { Canvas, type Mode } from './Canvas'
 import { Inspector } from './Inspector'
 import { Outline } from './Outline'
+import { ResearchPanel } from './ResearchPanel'
 
-type DialogType = 'projects' | 'new' | 'library' | 'history'
+const GenerationPanel = dynamic(() => import('./GenerationPanel').then(module => module.GenerationPanel))
+
+type DialogType = 'projects' | 'new' | 'library' | 'history' | 'research' | 'generation'
 const lastProjectKey = 'lp-auto-studio-active'
 
 function Dialog({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
@@ -148,6 +152,29 @@ export function Studio() {
     } catch (reason) { fail(reason) }
   }
 
+  async function retainCutout(file: File) {
+    const { asset, thumbnail } = await inspectImage(file, '商品とロゴの利用許諾をユーザーが確認')
+    await saveImage(asset.id, file, thumbnail)
+    updateProject(current => ({ ...current, assets: { ...current.assets, [asset.id]: asset } }))
+    return asset.id
+  }
+
+  async function applyGenerated(id: string, file: File, generation: NonNullable<Asset['generation']>, alt: string, license: string) {
+    const projectId = useEditor.getState().project?.id
+    const { asset, thumbnail } = await inspectImage(file, license)
+    const created = { ...asset, source: `クラウド画像生成: ${generation.model}`, generation }
+    await saveImage(asset.id, file, thumbnail)
+    if (useEditor.getState().project?.id !== projectId) throw new Error('適用先のプロジェクトが変わりました。')
+    updateProject(current => {
+      if (!current.sections[id]) throw new Error('適用先のセクションが見つかりません。')
+      return {
+        ...current,
+        assets: { ...current.assets, [asset.id]: created },
+        sections: { ...current.sections, [id]: { ...current.sections[id], assetId: asset.id, alt, fit: 'cover', focalX: 50, focalY: 50 } },
+      }
+    })
+  }
+
   function move(source: string, target: string) {
     updateProject(current => {
       const from = current.order.indexOf(source)
@@ -224,7 +251,7 @@ export function Studio() {
   }
 
   const currentSection = selected && project ? project.sections[selected] : undefined
-  const dialogTitle = { projects: 'プロジェクトを開く', new: 'プロジェクトを作成', library: 'セクションライブラリ', history: '保存履歴' }
+  const dialogTitle = { projects: 'プロジェクトを開く', new: 'プロジェクトを作成', library: 'セクションライブラリ', history: '保存履歴', research: 'リサーチと企画', generation: 'セクションの画像生成' }
   return <div className="studio">
     <header className="topbar">
       <div className="brand"><span className="brand-icon"><Layers3 size={21} /></span><h1>LP Auto Studio</h1></div>
@@ -233,6 +260,7 @@ export function Studio() {
           <FolderOpen size={17} /><span>{project?.name ?? 'プロジェクト'}</span><ChevronDown size={14} />
         </button>
         <button className="icon" aria-label="新規プロジェクト" onClick={() => setDialog('new')} disabled={!project}><Plus size={20} /></button>
+        <button className="button research-open" onClick={() => setDialog('research')} disabled={!project}>リサーチと企画</button>
       </div>
       <div className="top-actions">
         <span className="save-status" role="status">{status.endsWith('保存済み') && <Check size={15} />}{status}</span>
@@ -262,7 +290,7 @@ export function Studio() {
           : <div className="canvas-empty"><button className="button" onClick={() => setDialog('library')}>セクションを追加</button></div>}
       </section>
       <Inspector key={'inspector-' + project.id} project={project} section={currentSection} update={changes => { if (selected) edit(selected, changes) }}
-        updateProject={updateProject} upload={upload} action={sectionAction} />
+        updateProject={updateProject} upload={upload} action={sectionAction} generate={() => setDialog('generation')} />
     </main>}
     {dialog && <Dialog key={dialog} title={dialogTitle[dialog]} close={() => setDialog(null)}>
       {dialog === 'new' && <form onSubmit={create} className="dialog-form">
@@ -284,6 +312,8 @@ export function Studio() {
           <span>{library[type].label}</span><small>{library[type].group}</small><Plus size={16} />
         </button>)}
       </div>}
+      {dialog === 'generation' && project && currentSection && <GenerationPanel project={project} section={currentSection} apply={applyGenerated} retainCutout={retainCutout} />}
+      {dialog === 'research' && project && <ResearchPanel project={project} update={updateProject} />}
       {dialog === 'history' && <div className="dialog-list">
         {!history.length && <p className="hint">編集すると、以前の保存内容をここから復元できます。</p>}
         {history.map((version, index) => <button key={index} className="list-button" onClick={() => {
