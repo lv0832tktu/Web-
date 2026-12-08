@@ -17,6 +17,11 @@ const rolesLabel: Record<GenerationPlan['role'], string> = {
   hero: 'ヒーロー', 'still-life': '商品スチル', ingredient: '素材マクロ', texture: 'テクスチャ',
   lifestyle: '利用シーン', portrait: 'ポートレート', background: '背景', illustration: 'イラスト',
 }
+const sectionRoles: Partial<Record<Section['type'], GenerationPlan['role']>> = {
+  Hero: 'hero', IngredientFeature: 'ingredient', IngredientGrid: 'ingredient',
+  EditorialImageText: 'still-life', Lifestyle: 'lifestyle', CampaignBanner: 'background',
+  BrandStory: 'lifestyle', HowToUse: 'lifestyle', ProductDetails: 'still-life',
+}
 const statuses = { quoted: '見積もり', running: '生成中', succeeded: 'レビュー待ち', failed: '失敗', cancelled: 'キャンセル' }
 
 async function api(token: string, query: string, init?: RequestInit) {
@@ -67,9 +72,13 @@ export function GenerationPanel({ project, section, apply, retainCutout }: {
   const [token, setToken] = useState('')
   const [provider, setProvider] = useState<Provider>('openai')
   const [operation, setOperation] = useState<GenerationPlan['operation']>('generate')
-  const [role, setRole] = useState<GenerationPlan['role']>(section.type === 'Hero' ? 'hero' : 'still-life')
-  const [size, setSize] = useState<GenerationPlan['size']>('1536x1024')
-  const [subject, setSubject] = useState(project.research?.productName || project.name)
+  const [role, setRole] = useState<GenerationPlan['role']>(sectionRoles[section.type] ?? 'still-life')
+  const [size, setSize] = useState<GenerationPlan['size']>(section.variant === 'split' || section.variant === 'reverse' ? '1024x1536' : '1536x1024')
+  const [subject, setSubject] = useState([
+    project.research?.productName || project.name,
+    library[section.type].label,
+    section.heading && section.heading !== project.name ? section.heading : '',
+  ].filter(Boolean).join(' · ').slice(0, 1000))
   const [revision, setRevision] = useState('')
   const [productId, setProductId] = useState('')
   const [productFile, setProductFile] = useState<File | null>(null)
@@ -262,7 +271,7 @@ export function GenerationPanel({ project, section, apply, retainCutout }: {
         <p className="hint">透過素材を背景の上に重ねます。商品写真とロゴは生成サービスに送信しません。</p>
         {Object.keys(project.assets).length > 0 && <label className="field"><span>プロジェクトの透過画像</span>
           <select value={productId} onChange={e => { setProductFile(null); setProductId(e.target.value); setPackageRights(false) }}>
-            <option value="">選択しない</option>{Object.values(project.assets).map(asset => <option key={asset.id} value={asset.id}>{asset.name}</option>)}
+            <option value="">選択しない</option>{Object.values(project.assets).filter(asset => asset.purpose !== 'reference').map(asset => <option key={asset.id} value={asset.id}>{asset.name}</option>)}
           </select></label>}
         <label className="field"><span>透過 PNG・WebP を選ぶ</span><input type="file" accept="image/png,image/webp" onChange={e => { setProductFile(fileChange(e)); setProductId(''); setPackageRights(false) }} /></label>
         <label className="check"><input type="checkbox" checked={packageRights} onChange={e => setPackageRights(e.target.checked)} />商品素材とロゴの利用許諾を確認した</label>

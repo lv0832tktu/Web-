@@ -21,11 +21,12 @@ function TextField({ label, value, commit, max, multiline = false }: {
   return <Field label={label}>{multiline ? <textarea rows={3} {...common} /> : <input {...common} />}</Field>
 }
 
-export function Inspector({ section, project, update, updateProject, upload, action, generate }: {
+export function Inspector({ section, project, update, updateProject, upload, action, generate, regenerate }: {
   section: Section | undefined; project: Project; update: (changes: Partial<Section>) => void
   updateProject: (update: (project: Project) => Project) => void
   upload: (id: string, file: File, license: string) => Promise<void>
   generate: () => void
+  regenerate: () => void
   action: (action: 'up' | 'down' | 'duplicate' | 'hide' | 'delete') => void
 }) {
   const [tab, setTab] = useState<'content' | 'style'>('content')
@@ -60,6 +61,7 @@ export function Inspector({ section, project, update, updateProject, upload, act
         {text(navigation ? '表示名' : '見出し', 'heading', 240, !navigation)}
         {!navigation && text('ラベル', 'eyebrow', 100)}
         {!navigation && text('本文', 'body', 4000, true)}
+        {!navigation && <button className="button" disabled={!project.research?.creative?.approvedAt} onClick={regenerate}>このセクションの原稿を再構成</button>}
         {library[section.type].image && <details open={!!asset} className="settings">
           <summary>画像</summary>
           <button className="button" onClick={generate}>このセクションの画像を生成</button>
@@ -78,7 +80,7 @@ export function Inspector({ section, project, update, updateProject, upload, act
           {Object.keys(project.assets).length > 0 && <Field label="既存画像を使う">
             <select value={section.assetId ?? ''} onChange={event => update({ assetId: event.target.value || null, alt: '' })}>
               <option value="">画像なし</option>
-              {Object.values(project.assets).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+              {Object.values(project.assets).filter(item => item.purpose !== 'reference').map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
             </select>
           </Field>}
           <Field label="利用許諾・出典メモ"><input placeholder="例　自社撮影、利用許諾済み" maxLength={512} value={license} onChange={event => setLicense(event.target.value)} /></Field>
@@ -130,11 +132,25 @@ export function Inspector({ section, project, update, updateProject, upload, act
         {section && <div className="style-section">
           <h3>セクション</h3>
           <Field label="レイアウト"><select value={section.variant} onChange={event => update({ variant: event.target.value as Section['variant'] })}>
-            <option value="center">中央</option><option value="split">テキスト左・画像右</option><option value="reverse">画像左・テキスト右</option>
+            <option value="center">中央</option><option value="split">テキスト左・画像右</option><option value="reverse">画像左・テキスト右</option><option value="feature">ワイド写真</option>
           </select></Field>
           <Field label="背景"><select value={section.tone} onChange={event => update({ tone: event.target.value as Section['tone'] })}>
             <option value="base">ベース</option><option value="surface">サーフェス</option><option value="primary">ブランド</option>
           </select></Field>
+          {project.splitBrandPages && !navigation && <Field label="掲載するページ"><select value={section.page ?? 'index'} onChange={e => update({ page: e.target.value as Section['page'] })}>
+            <option value="index">ホーム</option><option value="products">商品情報</option><option value="story">ブランドストーリー</option>
+          </select></Field>}
+          <Field label={`見出しサイズ ${section.headlineScale ?? 100}%`}><input type="range" min={80} max={145} value={section.headlineScale ?? 100} onChange={e => update({ headlineScale: e.target.valueAsNumber })} /></Field>
+          <Field label={`本文サイズ ${section.bodySize ?? 16}px`}><input type="range" min={14} max={22} value={section.bodySize ?? 16} onChange={e => update({ bodySize: e.target.valueAsNumber })} /></Field>
+          <div className="swatches">
+            <Field label="セクションの背景色"><input type="color" value={section.customBackground ?? project.theme.background} onChange={e => update({ customBackground: e.target.value })} /></Field>
+            <Field label="セクションの文字色"><input type="color" value={section.customText ?? project.theme.text} onChange={e => update({ customText: e.target.value })} /></Field>
+          </div>
+          <button className="button" disabled={!section.customBackground && !section.customText} onClick={() => update({ customBackground: undefined, customText: undefined })}>テーマの色に戻す</button>
+          {!navigation && <Field label="書き出し時の演出"><select value={section.motion ?? 'none'} onChange={e => update({ motion: e.target.value as Section['motion'] })}>
+            <option value="none">なし</option><option value="reveal">スクロール表示</option><option value="type">見出しの表示</option><option value="image">画像の表示</option>
+          </select></Field>}
+          {section.assetId && !navigation && section.type !== 'Video' && <label className="check"><input type="checkbox" checked={!!section.stage} onChange={e => update({ stage: e.target.checked })} />操作式の3D画像パネルを付ける</label>}
           <Field label="余白"><select value={section.spacing} onChange={event => update({ spacing: event.target.value as Section['spacing'] })}>
             <option value="compact">コンパクト</option><option value="normal">標準</option><option value="airy">ゆったり</option>
           </select></Field>

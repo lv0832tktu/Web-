@@ -35,3 +35,23 @@ export async function inspectImage(file: File, license: string): Promise<{ asset
     image.close()
   }
 }
+
+export async function referenceBrightness(file: Blob) {
+  const image = await createImageBitmap(file)
+  try {
+    const canvas = document.createElement('canvas')
+    canvas.width = 32
+    canvas.height = 32
+    const context = canvas.getContext('2d')
+    if (!context) return 127
+    context.fillStyle = '#ffffff'
+    context.fillRect(0, 0, 32, 32)
+    context.drawImage(image, 0, 0, 32, 32)
+    const pixels = context.getImageData(0, 0, 32, 32).data
+    let sum = 0
+    for (let i = 0; i < pixels.length; i += 4) {
+      sum += pixels[i] * .2126 + pixels[i + 1] * .7152 + pixels[i + 2] * .0722
+    }
+    return Math.round(sum / (32 * 32))
+  } finally { image.close() }
+}

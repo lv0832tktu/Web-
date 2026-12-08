@@ -30,18 +30,27 @@ function safeUrl(raw: string) {
   return url
 }
 
-async function read(url: URL, mime: RegExp, signal: AbortSignal, limit = maxBytes) {
+function addressesFor(host: string, signal: AbortSignal) {
+  signal.throwIfAborted()
+  return new Promise<{ address: string; family: number }[]>((resolve, reject) => {
+    const abort = () => reject(signal.reason)
+    signal.addEventListener('abort', abort, { once: true })
+    lookup(host, { all: true }).then(resolve, reject).finally(() => signal.removeEventListener('abort', abort))
+  })
+}
+
+async function read(url: URL, mime: RegExp, signal: AbortSignal, limit = maxBytes, method: 'GET' | 'HEAD' = 'GET') {
   const host = url.hostname.replace(/^\[|\]$/g, '')
   const addresses = ipaddr.isValid(host)
     ? [{ address: host, family: ipaddr.parse(host).kind() === 'ipv6' ? 6 : 4 }]
-    : await lookup(host, { all: true })
+    : await addressesFor(host, signal)
   if (!addresses.length) throw new Error('URL の接続先を確認できません。')
   addresses.forEach(({ address }) => assertPublicAddress(address))
   const selected = addresses.find(address => address.family === 4) ?? addresses[0]
   return new Promise<{ status: number; text: string; location?: string }>((resolve, reject) => {
     const transport = url.protocol === 'https:' ? https : http
     const req = transport(url, {
-      signal, agent: false, family: selected.family,
+      signal, method, agent: false, family: selected.family,
       lookup: (_hostname, _options, callback) => callback(null, selected.address, selected.family),
       headers: { 'User-Agent': agent, Accept: '*/*', 'Accept-Encoding': 'identity' },
     }, response => {
@@ -51,6 +60,7 @@ async function read(url: URL, mime: RegExp, signal: AbortSignal, limit = maxByte
         resolve({ status, text: '', location: response.headers.location })
         return
       }
+      if (method === 'HEAD') { response.resume(); resolve({ status, text: '' }); return }
       if (!mime.test(response.headers['content-type'] ?? '') || Number(response.headers['content-length']) > limit ||
           (response.headers['content-encoding'] && response.headers['content-encoding'] !== 'identity')) {
         response.destroy()
@@ -81,7 +91,7 @@ export function publicReader(signal = AbortSignal.timeout(12_000)) {
     if (response.status !== 200) throw new Error('robots.txt の許可を確認できません。')
     return robotsParser(location.href, response.text)
   }
-  return async (raw: string, kind: 'html' | 'css' = 'html') => {
+  return async (raw: string, kind: 'html' | 'css' | 'link' = 'html') => {
     let url = safeUrl(raw)
     for (let hop = 0; hop < 4; hop++) {
       let policy = robotsByOrigin.get(url.origin)
@@ -94,8 +104,9 @@ export function publicReader(signal = AbortSignal.timeout(12_000)) {
         throw new Error('サイトのクロールポリシーにより収集できません。')
       }
       const result = await read(url, kind === 'html' ? /^(text\/html|application\/xhtml\+xml)\b/i : /^text\/css\b/i,
-        signal, kind === 'css' ? 120_000 : maxBytes)
+        signal, kind === 'css' ? 120_000 : maxBytes, kind === 'link' ? 'HEAD' : 'GET')
       if (result.status === 200) return { url: url.href, text: result.text }
+      if (kind === 'link' && (result.status === 404 || result.status === 410)) throw new Error('公開 URL が見つかりません。')
       if (![301, 302, 303, 307, 308].includes(result.status) || !result.location) {
         throw new Error('公開ページを取得できません。アクセス制限や URL を確認してください。')
       }

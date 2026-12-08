@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+import { parseProjectBrief } from '../lib/research/brief'
 import { extractPage, styleLinks } from '../lib/research/extract'
 import { assertPublicAddress } from '../lib/research/public-fetch'
 import { applyCreative, propose } from '../lib/research/creative'
@@ -45,4 +46,15 @@ test('product context produces distinct creative structure and requires approval
   const published = applyCreative(project, { ...nursery, approvedAt: new Date().toISOString() })
   expect(published.order).toEqual(expect.arrayContaining(project.order))
   expect(published.order.map(id => published.sections[id].type)).toContain('IngredientFeature')
+})
+
+
+test('extracts labeled brief facts as approval candidates without treating directions as product claims', () => {
+  const parsed = parseProjectBrief('商品名：朝露茶\n商品URL：https://example.org/tea\n参考サイト：https://example.net/lp\n原材料：茶葉\n使い方：カップに茶葉を入れる\nお湯を注ぐ\nデザイン：余白多め、明朝。')
+  expect(parsed.productUrl).toBe('https://example.org/tea')
+  expect(parsed.references).toEqual(['https://example.net/lp'])
+  expect(parsed.facts.map(fact => [fact.field, fact.value, fact.status])).toEqual([
+    ['name', '朝露茶', 'needs-confirmation'], ['ingredients', '茶葉', 'needs-confirmation'],
+    ['usage', 'カップに茶葉を入れる\nお湯を注ぐ', 'needs-confirmation'],
+  ])
 })

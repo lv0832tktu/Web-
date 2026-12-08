@@ -30,7 +30,7 @@ test('HTML escapes user content and excludes hidden and unverified content', () 
   expect(renderPage(project, {}, { editing: true })).toContain(empty)
   expect(canRender(section)).toBe(true)
   expect(html.match(/<h1>/g)).toHaveLength(1)
-  expect(html.match(/<main>/g)).toHaveLength(1)
+  expect(html.match(/<main\b/g)).toHaveLength(1)
 })
 
 test('undo and redo preserve normalized state and clear redo after a new edit', () => {

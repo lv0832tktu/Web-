@@ -1,4 +1,5 @@
 import { link, type Project, type Section } from './contracts'
+import { pageLabels, sectionsForPage, type SitePage } from './composition'
 import { library, needsVerification } from './library'
 import { editingCss, siteCss } from './site-css'
 
@@ -31,7 +32,9 @@ function navigation(section: Section) {
     return item.title && href ? `<a href="${href}">${escapeHtml(item.title)}</a>` : ''
   })
   const href = safeLink(section.href)
-  if (section.cta && href) links.push(`<a href="${href}">${escapeHtml(section.cta)}</a>`)
+  const duplicate = section.items.some(item => safeLink(item.text) === href ||
+    /^(?:index|products|story)\.html$/.test(item.text) && href.startsWith(item.text + '#'))
+  if (section.cta && href && !duplicate) links.push(`<a href="${href}">${escapeHtml(section.cta)}</a>`)
   return links.some(Boolean) ? `<nav aria-label="${library[section.type].label}">${links.join('')}</nav>` : ''
 }
 
@@ -51,7 +54,9 @@ function entries(section: Section) {
   return `<${tag} class="entries">${items.map(item => `<li>${item.title ? `<h3>${escapeHtml(item.title)}</h3>` : ''}${item.text ? `<p>${escapeHtml(item.text)}</p>` : ''}</li>`).join('')}</${tag}>`
 }
 
-function media(section: Section, project: Project, urls: Record<string, string>) {
+export type ResponsiveImages = Record<string, { path: string; width: number }[]>
+
+function media(section: Section, project: Project, urls: Record<string, string>, responsive?: ResponsiveImages, stage = false) {
   const asset = section.assetId ? project.assets[section.assetId] : null
   const url = asset ? urls[asset.id] : ''
   if (section.type === 'Video' && /^https:\/\//i.test(section.video)) {
@@ -59,14 +64,22 @@ function media(section: Section, project: Project, urls: Record<string, string>)
   }
   if (!asset || !url) return ''
   const loading = section.type === 'Hero' ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"'
-  return `<figure class="media"><img src="${escapeHtml(url)}" alt="${escapeHtml(section.alt)}" width="${asset.width}" height="${asset.height}" ${loading} style="object-fit:${section.fit};object-position:${section.focalX}% ${section.focalY}%"></figure>`
+  const variants = responsive?.[asset.id]
+  const srcset = variants?.length ? ` srcset="${variants.map(item => `${escapeHtml(item.path)} ${item.width}w`).join(', ')}" sizes="${section.variant === 'split' || section.variant === 'reverse' ? '(max-width: 640px) 90vw, (max-width: 1200px) 45vw, 600px' : '(max-width: 820px) 90vw, 900px'}"` : ''
+  return `<figure class="media"><img${srcset} src="${escapeHtml(url)}" alt="${escapeHtml(section.alt)}" width="${asset.width}" height="${asset.height}" ${loading} style="object-fit:${section.fit};object-position:${section.focalX}% ${section.focalY}%">${stage ? '<button type="button" class="stage-toggle" data-stage>画像を3Dで見る</button>' : ''}</figure>`
 }
 
-function renderBlock(section: Section, project: Project, urls: Record<string, string>, headingTag: 'h1' | 'h2', editing: boolean, landmark: boolean) {
+function renderBlock(section: Section, project: Project, urls: Record<string, string>, headingTag: 'h1' | 'h2', editing: boolean, landmark: boolean, responsive?: ResponsiveImages) {
   const marker = editing ? ' data-section' : ''
   const edit = (field: string) => editing ? ` data-edit="${field}"` : ''
-  const identity = `id="${section.id}"${marker}`
-  const visual = media(section, project, urls)
+  const declarations = [
+    section.headlineScale && `--head-scale:${section.headlineScale / 100}`,
+    section.bodySize && `--body-size:${section.bodySize}px`,
+    section.customBackground && `background-color:${section.customBackground}`,
+    section.customText && `color:${section.customText}`,
+  ].filter(Boolean)
+  const identity = `id="${section.id}" data-block="${section.type}"${marker}${declarations.length ? ` style="${declarations.join(';')}"` : ''}`
+  const visual = media(section, project, urls, responsive, !!section.stage && !editing && !['Header', 'Footer', 'Video'].includes(section.type))
   if (section.type === 'Header' || section.type === 'Footer') {
     const tag = landmark ? section.type.toLowerCase() : 'div'
     return `<${tag} ${identity} class="site-nav tone-${section.tone}"><div class="wordmark"${edit('heading')}>${escapeHtml(section.heading)}</div>${visual}${navigation(section)}</${tag}>`
@@ -75,33 +88,37 @@ function renderBlock(section: Section, project: Project, urls: Record<string, st
   const layout = visual ? section.variant : 'center'
   const heading = section.heading ? escapeHtml(section.heading) : editing ? library[section.type].label : ''
   const sources = section.sources.filter(url => /^https:\/\//i.test(url))
-  return `<section ${identity} class="block ${section.type.toLowerCase()} ${layout} tone-${section.tone} space-${section.spacing}"><div class="inner"><div class="copy">
+  return `<section ${identity} data-motion="${editing ? 'none' : section.motion ?? 'none'}" class="block ${section.type.toLowerCase()} ${layout} tone-${section.tone} space-${section.spacing}"><div class="inner"><div class="copy">
     ${section.eyebrow ? `<p class="eyebrow"${edit('eyebrow')}>${escapeHtml(section.eyebrow)}</p>` : ''}
     ${heading ? `<${headingTag}${edit('heading')}${!section.heading ? ' data-placeholder' : ''}>${heading}</${headingTag}>` : ''}
     ${section.body ? `<p${edit('body')}>${escapeHtml(section.body)}</p>` : ''}
-    ${section.cta && href ? `<a class="cta" href="${href}">${escapeHtml(section.cta)}</a>` : ''}
+    ${section.cta && href ? `<a class="cta-link" href="${href}">${escapeHtml(section.cta)}</a>` : ''}
     </div>${visual}</div>${entries(section)}
     ${sources.length ? `<ul class="sources">${sources.map((url, index) => `<li><a href="${escapeHtml(url)}">出典 ${index + 1}</a></li>`).join('')}</ul>` : ''}
     </section>`
 }
 
-export function renderPage(project: Project, urls: Record<string, string>, options: { editing?: boolean; externalCss?: boolean } = {}) {
+export function renderPage(project: Project, urls: Record<string, string>, options: { editing?: boolean; externalCss?: boolean; page?: SitePage; canonical?: string; script?: boolean; responsive?: ResponsiveImages } = {}) {
   const { theme } = project
   const font = theme.typography === 'serif' ? 'Georgia,"Yu Mincho","Hiragino Mincho ProN",serif' : 'system-ui,sans-serif'
-  const tokens = `:root{--c-bg:${theme.background};--c-surface:${theme.surface};--c-text:${theme.text};--c-primary:${theme.primary};--c-accent:${theme.accent};--c-on-primary:${theme.onPrimary};--font-head:${font}}`
-  const visible = project.order.map(id => project.sections[id]).filter(section => canRender(section) && (options.editing || hasPublishedContent(section)))
+  const tokens = `:root{--c-bg:${theme.background};--c-surface:${theme.surface};--c-text:${theme.text};--c-primary:${theme.primary};--c-accent:${theme.accent};--c-on-primary:${theme.onPrimary};--c-on-accent:${theme.onAccent ?? theme.onPrimary};--font-head:${font}}`
+  const page = options.page ?? 'index'
+  const visible = sectionsForPage(project, page).filter(section => canRender(section) && (options.editing || hasPublishedContent(section)))
   const firstHeading = visible.find(section => section.type === 'Hero' && section.heading)
     ?? visible.find(section => section.type !== 'Header' && section.type !== 'Footer' && section.heading)
   const header = visible[0]?.type === 'Header' ? visible.shift() : undefined
   const footer = visible.at(-1)?.type === 'Footer' ? visible.pop() : undefined
   const block = (section: Section, landmark = false) => renderBlock(
-    section, project, urls, firstHeading?.id === section.id ? 'h1' : 'h2', !!options.editing, landmark,
+    section, project, urls, firstHeading?.id === section.id ? 'h1' : 'h2', !!options.editing, landmark, options.responsive,
   )
-  const blocks = `${header ? block(header, true) : ''}<main>${visible.map(section => block(section)).join('')}</main>${footer ? block(footer, true) : ''}`
+  const missingHeading = !firstHeading && !options.editing ? `<h1 class="page-title">${escapeHtml(page === 'index' ? project.name : pageLabels[page])}</h1>` : ''
+  const blocks = `${header ? block(header, true) : ''}<main id="main-content">${missingHeading}${visible.map(section => block(section)).join('')}</main>${footer ? block(footer, true) : ''}`
   const style = options.externalCss ? '<link rel="stylesheet" href="styles/site.css">' : `<style>${siteCss}${options.editing ? editingCss : ''}</style>`
-  const title = escapeHtml(project.name)
-  const description = escapeHtml(project.description)
+  const title = escapeHtml(page === 'index' ? project.name : `${pageLabels[page]} | ${project.name}`)
+  const description = escapeHtml(page === 'index' || !project.description ? project.description : `${pageLabels[page]}。 ${project.description}`)
+  const canonical = options.canonical ? `<link rel="canonical" href="${escapeHtml(options.canonical)}">` : ''
+  const script = options.script ? '<script type="module" src="scripts/site.js"></script>' : ''
   return `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <title>${title}</title><meta name="description" content="${description}"><meta property="og:title" content="${title}"><meta property="og:description" content="${description}"><meta property="og:type" content="website">
-    <style>${tokens}</style>${style}</head><body>${blocks}</body></html>`
+    <style>${tokens}</style>${style}${canonical}${script}</head><body><a class="skip-link" href="#main-content">本文へ移動</a>${blocks}</body></html>`
 }

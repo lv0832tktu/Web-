@@ -151,3 +151,18 @@ dialog::backdrop { background:#162e27a0; }
 dialog:has(.pipeline) { max-width:min(680px,calc(100vw - 32px)); }
 .dialog-heading { position:sticky; top:-16px; z-index:1; background:var(--c-surface); padding-block:6px; border-bottom:1px solid var(--c-line); }
 .generation-preview { max-height:480px; object-fit:contain; background:var(--c-bg); }
+.site-pages { display:flex; gap:4px; flex-wrap:wrap; padding:4px 12px; border-bottom:1px solid var(--c-line); background:var(--c-surface); }
+.site-pages .button[aria-pressed=true] { background:var(--c-selected); color:var(--c-primary); }
+.delivery-findings { list-style:none; padding:0; margin:12px 0 0; }
+.delivery-findings li { padding:8px 0; border-bottom:1px solid var(--c-line); overflow-wrap:anywhere; }
+.delivery-findings strong,.delivery-findings small { color:var(--c-muted); }
+.delivery-findings .button { display:flex; }
+.delivery-metrics { overflow:auto; }
+.delivery-metrics table { width:100%; border-collapse:collapse; font-size:13px; white-space:nowrap; }
+.delivery-metrics th,.delivery-metrics td { border-bottom:1px solid var(--c-line); padding:8px; text-align:left; }
+@media(max-width:620px) {
+  .project-nav { flex-wrap:wrap; }
+  .project-nav .project-name { flex:1; }
+  .project-nav .research-open,.project-nav .delivery-open { flex:none; padding-inline:6px; font-size:12px; }
+  .project-nav .research-open { margin-left:0; }
+}

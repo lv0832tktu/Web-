@@ -44,9 +44,19 @@ export function extractPage(html: string, url: string, css = '') {
   const price = string(offer?.price) || meta('product:price:amount')
   const currency = string(offer?.priceCurrency) || meta('product:price:currency')
   if (price) fact('price', [price, currency].filter(Boolean).join(' '), .85)
-  for (const material of [product?.material, product?.ingredients, product?.scent]) {
+  for (const material of [product?.material, product?.scent]) {
     const values = [material].flat().map(string).filter(Boolean)
     if (values.length) fact('features', values.join('、'), .75)
+  }
+  const ingredients = [product?.ingredients].flat().map(string).filter(Boolean)
+  if (ingredients.length) fact('ingredients', ingredients.join('、'), .75)
+  const brand = isObject(product?.brand) ? string(product.brand.name) : string(product?.brand)
+  if (brand) fact('brand', brand, .85)
+  if (offer && string(offer.url)) {
+    try {
+      const offerUrl = new URL(string(offer.url), url)
+      if (publicUrl.safeParse(offerUrl.href).success && !offerUrl.username && !offerUrl.password) fact('purchase', offerUrl.href, .65)
+    } catch { /* Invalid offer URL. */ }
   }
   for (const property of [product?.additionalProperty].flat().filter(isObject).slice(0, 8)) {
     fact('features', [string(property.name), string(property.value)].filter(Boolean).join(' — '), .75)

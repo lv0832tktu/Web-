@@ -5,8 +5,9 @@ import { arrayMove } from '@dnd-kit/sortable'
 import { Check, ChevronDown, Clock3, Download, FolderOpen, Layers3, Monitor, Plus, Redo2, Smartphone, Tablet, Undo2, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { projectSchema, sectionTypes, type Asset, type Project, type Section, type SectionType } from '../lib/contracts'
+import { composeSection, pageLabels, sectionsForPage, type SitePage } from '../lib/composition'
 import { useEditor } from '../lib/editor-store'
-import { inspectImage } from '../lib/images'
+import { inspectImage, referenceBrightness } from '../lib/images'
 import { library, newProject, newSection } from '../lib/library'
 import { listDrafts, saveDraft, saveImage, versions } from '../lib/storage'
 import { Canvas, type Mode } from './Canvas'
@@ -14,9 +15,10 @@ import { Inspector } from './Inspector'
 import { Outline } from './Outline'
 import { ResearchPanel } from './ResearchPanel'
 
+const DeliveryPanel = dynamic(() => import('./DeliveryPanel').then(module => module.DeliveryPanel))
 const GenerationPanel = dynamic(() => import('./GenerationPanel').then(module => module.GenerationPanel))
 
-type DialogType = 'projects' | 'new' | 'library' | 'history' | 'research' | 'generation'
+type DialogType = 'projects' | 'new' | 'library' | 'history' | 'research' | 'generation' | 'delivery'
 const lastProjectKey = 'lp-auto-studio-active'
 
 function Dialog({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
@@ -36,6 +38,7 @@ function Dialog({ title, close, children }: { title: string; close: () => void; 
 
 export function Studio() {
   const { project, selected, past, future, open, select, change, undo, redo } = useEditor()
+  const [manualPage, setPage] = useState<SitePage>('index')
   const [mode, setMode] = useState<Mode>('desktop')
   const [dialog, setDialog] = useState<DialogType | null>(null)
   const [drafts, setDrafts] = useState<Project[]>([])
@@ -152,9 +155,21 @@ export function Studio() {
     } catch (reason) { fail(reason) }
   }
 
+  async function addResearchAsset(file: File, purpose: Asset['purpose'], license: string) {
+    const currentId = useEditor.getState().project?.id
+    const { asset, thumbnail } = await inspectImage(file, license)
+    const brightness = purpose === 'reference' ? await referenceBrightness(thumbnail ?? file) : 127
+    await saveImage(asset.id, file.slice(0, file.size, asset.mime), thumbnail)
+    if (useEditor.getState().project?.id !== currentId) throw new Error('適用先のプロジェクトが変わりました。')
+    updateProject(current => ({ ...current, assets: { ...current.assets, [asset.id]: { ...asset, purpose } } }))
+    return { id: asset.id, width: asset.width, height: asset.height, brightness }
+  }
+
   async function retainCutout(file: File) {
+    const currentId = useEditor.getState().project?.id
     const { asset, thumbnail } = await inspectImage(file, '商品とロゴの利用許諾をユーザーが確認')
     await saveImage(asset.id, file, thumbnail)
+    if (useEditor.getState().project?.id !== currentId) throw new Error('適用先のプロジェクトが変わりました。')
     updateProject(current => ({ ...current, assets: { ...current.assets, [asset.id]: asset } }))
     return asset.id
   }
@@ -184,7 +199,7 @@ export function Studio() {
   }
 
   function add(type: SectionType) {
-    const section = newSection(type)
+    const section = newSection(type, { page: viewPage })
     updateProject(current => {
       const index = selected ? current.order.indexOf(selected) : -1
       const order = [...current.order]
@@ -251,7 +266,19 @@ export function Studio() {
   }
 
   const currentSection = selected && project ? project.sections[selected] : undefined
-  const dialogTitle = { projects: 'プロジェクトを開く', new: 'プロジェクトを作成', library: 'セクションライブラリ', history: '保存履歴', research: 'リサーチと企画', generation: 'セクションの画像生成' }
+  const viewPage = project?.splitBrandPages ? manualPage : 'index'
+  function selectPage(page: SitePage) {
+    setPage(page)
+    if (!project) return
+    const section = sectionsForPage(project, page).find(item => !['Header', 'Footer'].includes(item.type))
+    if (section) select(section.id)
+  }
+  function selectSection(id: string) {
+    const section = project?.sections[id]
+    if (section?.type !== 'Header' && section?.type !== 'Footer') setPage(section?.page ?? 'index')
+    select(id)
+  }
+  const dialogTitle = { projects: 'プロジェクトを開く', new: 'プロジェクトを作成', library: 'セクションライブラリ', history: '保存履歴', research: 'リサーチと企画', generation: 'セクションの画像生成', delivery: '納品と品質検査' }
   return <div className="studio">
     <header className="topbar">
       <div className="brand"><span className="brand-icon"><Layers3 size={21} /></span><h1>LP Auto Studio</h1></div>
@@ -261,6 +288,8 @@ export function Studio() {
         </button>
         <button className="icon" aria-label="新規プロジェクト" onClick={() => setDialog('new')} disabled={!project}><Plus size={20} /></button>
         <button className="button research-open" onClick={() => setDialog('research')} disabled={!project}>リサーチと企画</button>
+
+        <button className="button delivery-open" onClick={() => setDialog('delivery')} disabled={!project}>納品・品質検査</button>
       </div>
       <div className="top-actions">
         <span className="save-status" role="status">{status.endsWith('保存済み') && <Check size={15} />}{status}</span>
@@ -272,7 +301,7 @@ export function Studio() {
     </header>
     {error && <div className="error-banner" role="alert"><span>{error}</span><button className="icon" aria-label="エラーを閉じる" onClick={() => setError('')}><X size={16} /></button></div>}
     {project && <main className="workspace">
-      <Outline key={'outline-' + project.id} project={project} selected={selected} select={select} move={move} add={() => setDialog('library')} />
+      <Outline key={'outline-' + project.id} project={project} selected={selected} select={selectSection} move={move} add={() => setDialog('library')} />
       <section className="canvas" aria-label="キャンバス">
         <div className="canvas-bar">
           <div className="canvas-title"><h2>キャンバス</h2><span>{project.type === 'brand' ? 'ブランドサイト' : '販売 LP'}</span></div>
@@ -286,11 +315,18 @@ export function Studio() {
             <button className="icon" aria-label="やり直す" disabled={!future.length} onClick={redo}><Redo2 size={18} /></button>
           </div>
         </div>
-        {project.order.length ? <Canvas key={project.id} project={project} selected={selected} mode={mode} select={select} edit={edit} />
+        {project.splitBrandPages && <nav className="site-pages" aria-label="サイト内ページ">
+          {(Object.entries(pageLabels) as [SitePage, string][]).map(([page, label]) =>
+            <button className="button" type="button" aria-pressed={viewPage === page} onClick={() => selectPage(page)} key={page}>{label}</button>)}
+        </nav>}
+        {project.order.length ? <Canvas key={project.id} project={project} selected={selected} mode={mode} page={viewPage} select={selectSection} edit={edit} />
           : <div className="canvas-empty"><button className="button" onClick={() => setDialog('library')}>セクションを追加</button></div>}
       </section>
       <Inspector key={'inspector-' + project.id} project={project} section={currentSection} update={changes => { if (selected) edit(selected, changes) }}
-        updateProject={updateProject} upload={upload} action={sectionAction} generate={() => setDialog('generation')} />
+        updateProject={updateProject} upload={upload} action={sectionAction} generate={() => setDialog('generation')}
+        regenerate={() => currentSection && updateProject(current => ({
+          ...current, sections: { ...current.sections, [currentSection.id]: composeSection(current, currentSection, true) },
+        }))} />
     </main>}
     {dialog && <Dialog key={dialog} title={dialogTitle[dialog]} close={() => setDialog(null)}>
       {dialog === 'new' && <form onSubmit={create} className="dialog-form">
@@ -312,8 +348,9 @@ export function Studio() {
           <span>{library[type].label}</span><small>{library[type].group}</small><Plus size={16} />
         </button>)}
       </div>}
+      {dialog === 'delivery' && project && <DeliveryPanel project={project} update={updateProject} locate={id => { selectSection(id); setDialog(null) }} />}
       {dialog === 'generation' && project && currentSection && <GenerationPanel project={project} section={currentSection} apply={applyGenerated} retainCutout={retainCutout} />}
-      {dialog === 'research' && project && <ResearchPanel project={project} update={updateProject} />}
+      {dialog === 'research' && project && <ResearchPanel project={project} update={updateProject} addAsset={addResearchAsset} generate={id => { selectSection(id); setDialog('generation') }} />}
       {dialog === 'history' && <div className="dialog-list">
         {!history.length && <p className="hint">編集すると、以前の保存内容をここから復元できます。</p>}
         {history.map((version, index) => <button key={index} className="list-button" onClick={() => {

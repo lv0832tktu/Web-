@@ -8,7 +8,7 @@ export const researchRequest = z.object({
   discoveryUrl: z.union([publicUrl, z.literal('')]).optional(),
 })
 export const factSchema = z.object({
-  field: z.enum(['name', 'description', 'price', 'features', 'claim', 'image']),
+  field: z.enum(['name', 'description', 'price', 'features', 'claim', 'image', 'ingredients', 'usage', 'faq', 'brand', 'purchase']),
   value: z.string().trim().min(1).max(1200),
   source: publicUrl.nullable(),
   retrievedAt: z.iso.datetime(),
@@ -45,6 +45,10 @@ export const researchSchema = z.object({
   productUrl: z.string().max(2048),
   referenceInput: z.string().max(6500),
   notes: z.string().max(2000),
+  referenceImages: z.array(z.object({
+    id: z.uuid(), width: z.number().int().positive(), height: z.number().int().positive(),
+    brightness: z.number().min(0).max(255),
+  })).max(6).optional(),
   facts: z.array(factSchema).max(40),
   references: z.array(referenceSchema).max(3),
   creative: creativeSchema.nullable(),

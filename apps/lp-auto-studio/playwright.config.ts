@@ -12,6 +12,7 @@ export default defineConfig({
   webServer: {
     command: 'npm run start -- --hostname 127.0.0.1 --port 3151',
     url: 'http://127.0.0.1:3151',
+    env: { STUDIO_DELIVERY_ENABLED: 'true' },
     timeout: 30_000,
   },
 })

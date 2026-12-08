@@ -75,7 +75,7 @@ test('edits, saves, recovers and exports an independent sales page', async ({ pa
   const archive = unzipSync(await readFile((await zip.path())!))
   expect(strFromU8(archive['index.html'])).toContain('商品を手に取る')
   expect(JSON.parse(strFromU8(archive['manifest.json'])).assets[0].license).toBe('既存制作素材、テスト利用')
-  const mime: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.webp': 'image/webp' }
+  const mime: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.webp': 'image/webp', '.js': 'text/javascript' }
   const site = createServer((request, response) => {
     const name = request.url?.slice(1) || 'index.html'
     const bytes = archive[name]

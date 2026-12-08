@@ -2,27 +2,51 @@
 
 import { useState } from 'react'
 import { z } from 'zod'
-import { sectionTypes, type Project } from '../lib/contracts'
+import { sectionTypes, type Asset, type Project } from '../lib/contracts'
 import { library } from '../lib/library'
-import { applyCreative, propose } from '../lib/research/creative'
+import { buildComposition, imageTasks } from '../lib/composition'
+import { parseProjectBrief } from '../lib/research/brief'
+import { propose } from '../lib/research/creative'
 import { creativeSchema, emptyResearch, factSchema, referenceSchema, publicUrl, researchRequest, type Fact, type Research } from '../lib/research/schema'
 
 const responseSchema = z.object({
   candidates: z.array(publicUrl), facts: z.array(factSchema), references: z.array(referenceSchema), errors: z.array(z.string()),
 })
-const labels: Record<Fact['field'], string> = { name: '商品名', description: '説明', price: '価格', features: '素材・特長', claim: '訴求・根拠要確認', image: '画像候補' }
+const labels: Record<Fact['field'], string> = { name: '商品名', description: '説明', price: '価格', features: '素材・特長', claim: '訴求・根拠要確認', image: '画像候補', ingredients: '原材料・成分', usage: '使い方', faq: 'FAQ', brand: 'ブランド説明', purchase: '購入先 URL' }
 const stateLabel = { 'needs-confirmation': '要確認', verified: '確認済み', 'user-provided': '手入力' }
 const directionLabel = { editorial: 'エディトリアル', botanical: 'ボタニカル', precision: '機能・精密', commerce: 'コマース' }
 
-export function ResearchPanel({ project, update }: { project: Project; update: (change: (current: Project) => Project) => void }) {
+export function ResearchPanel({ project, update, addAsset, generate }: {
+  project: Project
+  update: (change: (current: Project) => Project) => void
+  addAsset: (file: File, purpose: Asset['purpose'], license: string) => Promise<NonNullable<Research['referenceImages']>[number]>
+  generate: (id: string) => void
+}) {
   const [research, setResearch] = useState<Research>(project.research ?? emptyResearch)
   const [candidates, setCandidates] = useState<string[]>([])
   const [messages, setMessages] = useState<string[]>([])
+  const [splitPages, setSplitPages] = useState(project.splitBrandPages ?? project.type === 'brand')
+  const [assetPurpose, setAssetPurpose] = useState<Asset['purpose']>('reference')
+  const [assetLicense, setAssetLicense] = useState('')
   const [busy, setBusy] = useState(false)
   const [manualField, setManualField] = useState<Fact['field']>('description')
   const [manualValue, setManualValue] = useState('')
   const [manualSource, setManualSource] = useState('')
   const creative = research.creative
+
+  async function attach(file: File) {
+    setBusy(true)
+    setMessages([])
+    try {
+      const image = await addAsset(file, assetPurpose, assetLicense.trim())
+      if (assetPurpose === 'reference') {
+        save({ ...research, referenceImages: [...(research.referenceImages ?? []), image].slice(-6),
+          creative: creative ? { ...creative, approvedAt: null } : null })
+      }
+    } catch (error) {
+      setMessages([error instanceof Error ? error.message : '画像を取り込めませんでした。'])
+    } finally { setBusy(false) }
+  }
   const confirmed = research.facts.filter(fact => fact.status !== 'needs-confirmation')
   const confirmedName = confirmed.find(fact => fact.field === 'name')
   const confirmedDescription = confirmed.find(fact => fact.field === 'description' &&
@@ -35,6 +59,21 @@ export function ResearchPanel({ project, update }: { project: Project; update: (
 
   function editInput<K extends 'productName' | 'productUrl' | 'referenceInput' | 'notes'>(key: K, value: Research[K]) {
     save({ ...research, [key]: value, creative: creative ? { ...creative, approvedAt: null } : null })
+  }
+
+  function extractBrief() {
+    const extracted = parseProjectBrief(research.notes)
+    const additions = extracted.facts.filter(fact => !research.facts.some(old => old.field === fact.field && old.value === fact.value))
+    const referenceInput = [...new Set([...research.referenceInput.split('\n').map(url => url.trim()).filter(Boolean), ...extracted.references])].slice(0, 3).join('\n')
+    save({
+      ...research, referenceInput, productUrl: research.productUrl || extracted.productUrl,
+      productName: research.productName || extracted.facts.find(fact => fact.field === 'name')?.value.slice(0, 120) || '',
+      facts: [...research.facts, ...additions].slice(0, 40),
+      creative: creative ? { ...creative, approvedAt: null } : null,
+    })
+    setMessages([additions.length
+      ? `案件文から ${Math.min(40 - research.facts.length, additions.length)} 件を商品情報の候補に追加しました。`
+      : '追加できる項目がありません。「商品説明：」「原材料：」「使い方：」などのラベルを付けるか手入力してください。'])
   }
 
   async function collect(discoveryUrl?: string) {
@@ -76,8 +115,23 @@ export function ResearchPanel({ project, update }: { project: Project; update: (
       <label className="field"><span>商品名</span><input value={research.productName} maxLength={120} onChange={e => editInput('productName', e.target.value)} /></label>
       <label className="field"><span>商品 URL</span><input type="url" value={research.productUrl} maxLength={2048} onChange={e => editInput('productUrl', e.target.value)} /></label>
       <label className="field"><span>参考 LP の URL（1行に1件、最大3件）</span><textarea value={research.referenceInput} maxLength={6500} onChange={e => editInput('referenceInput', e.target.value)} /></label>
-      <label className="field"><span>対象の読者・ブランドの指示</span><textarea value={research.notes} maxLength={2000} onChange={e => editInput('notes', e.target.value)} /></label>
-      <button className="button primary" onClick={() => void collect()}>{busy ? '調査中' : '公開情報を収集'}</button>
+      <label className="field"><span>対象の読者・ブランドの指示（案件文）</span><textarea value={research.notes} maxLength={2000} onChange={e => editInput('notes', e.target.value)} /></label>
+      <div className="pipeline-actions"><button className="button" disabled={!research.notes.trim()} onClick={extractBrief}>案件文から項目を抽出</button>
+      <button className="button primary" onClick={() => void collect()}>{busy ? '調査中' : '公開情報を収集'}</button></div>
+    </fieldset>
+    <fieldset disabled={busy}>
+      <legend>参考画像と使用素材</legend>
+      <label className="field"><span>制作素材の用途</span><select value={assetPurpose} onChange={e => setAssetPurpose(e.target.value as Asset['purpose'])}>
+        <option value="reference">参考画像（分析専用）</option><option value="product">商品写真（ヒーロー用）</option>
+        {sectionTypes.filter(type => library[type].image).map(type => <option key={type} value={type}>{library[type].label}に使用</option>)}
+      </select></label>
+      <label className="field"><span>制作素材の出典・利用許諾</span><input maxLength={512} value={assetLicense} onChange={e => setAssetLicense(e.target.value)} /></label>
+      <label className="field"><span>制作素材をアップロード</span><input type="file" accept="image/jpeg,image/png,image/webp,image/avif"
+        disabled={!assetLicense.trim() || (assetPurpose === 'reference' && (research.referenceImages?.length ?? 0) >= 6)}
+        onChange={e => { const file = e.target.files?.[0]; if (file) void attach(file); e.target.value = '' }} /></label>
+      {(research.referenceImages ?? []).map(image => <p className="hint" key={image.id}>参考画像 · {image.width} × {image.height} · 平均明度 {image.brightness}</p>)}
+      {Object.values(project.assets).filter(asset => asset.purpose && asset.purpose !== 'reference')
+        .map(asset => <p className="hint" key={asset.id}>{asset.name} · {asset.purpose === 'product' ? '商品写真' : library[asset.purpose as keyof typeof library].label}</p>)}
     </fieldset>
     {messages.length > 0 && <ul role="status" className="pipeline-list">{messages.map(message => <li key={message}>{message}</li>)}</ul>}
     {candidates.length > 0 && <section><h3>商品ページ候補</h3>
@@ -93,7 +147,7 @@ export function ResearchPanel({ project, update }: { project: Project; update: (
           {fact.status !== 'user-provided' && <button className="button" disabled={busy} onClick={() => save({
             ...research, creative: creative ? { ...creative, approvedAt: null } : null,
             facts: research.facts.map((old, index) => index === i ? { ...old, status: old.status === 'verified' ? 'needs-confirmation' : 'verified' } : old),
-          })}>{fact.status === 'verified' ? '確認を取り消す' : '出典を確認した'}</button>}
+          })}>{fact.status === 'verified' ? '確認を取り消す' : fact.source ? '出典を確認した' : '案件文を確認した'}</button>}
           <button className="button" disabled={busy} onClick={() => save({ ...research, facts: research.facts.filter((_, index) => i !== index), creative: creative ? { ...creative, approvedAt: null } : null })}>取り除く</button>
         </div>
       </li>)}</ul>
@@ -134,6 +188,7 @@ export function ResearchPanel({ project, update }: { project: Project; update: (
     </section>}
     <section>
       <h3>アートディレクションと構成</h3>
+      {project.type === 'brand' && <label className="check"><input type="checkbox" checked={splitPages} onChange={e => setSplitPages(e.target.checked)} />商品情報とブランドストーリーを別ページにする</label>}
       <button className="button" disabled={busy || (!research.productName.trim() && !research.facts.some(fact => fact.field === 'name'))}
         onClick={() => save({ ...research, creative: propose(research, project.type) })}>{creative ? '企画案を作り直す' : '企画案を作る'}</button>
       {creative && <div className="creative-fields">
@@ -157,9 +212,14 @@ export function ResearchPanel({ project, update }: { project: Project; update: (
             const approved = creativeSchema.parse({ ...creative, approvedAt: new Date().toISOString() })
             save({ ...research, creative: approved })
           }}>企画と構成を承認</button>
-          {creative.approvedAt && <button className="button" onClick={() => update(current => applyCreative(current, creative))}>ページ構成に反映</button>}
+          {creative.approvedAt && <button className="button" onClick={() => update(current => buildComposition(current, creative, splitPages))}>ページ構成に反映</button>}
         </div>
       </div>}
     </section>
+    {creative?.approvedAt && imageTasks(project).length > 0 && <section>
+      <h3>未配置のセクション画像</h3>
+      <div className="pipeline-actions">{imageTasks(project).map(section =>
+        <button className="button" key={section.id} onClick={() => generate(section.id)}>{library[section.type].label}の画像を準備</button>)}</div>
+    </section>}
   </div>
 }

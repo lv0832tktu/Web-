@@ -2,16 +2,18 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Project, Section } from '../lib/contracts'
+import { sectionsForPage, type SitePage } from '../lib/composition'
 import { renderPage } from '../lib/renderer'
 import { readImage } from '../lib/storage'
 
 export const modes = { desktop: 1440, tablet: 768, mobile: 375 } as const
 export type Mode = keyof typeof modes
 
-export function Canvas({ project, selected, mode, select, edit }: {
+export function Canvas({ project, selected, mode, page, select, edit }: {
   project: Project
   selected: string | null
   mode: Mode
+  page: SitePage
   select: (id: string) => void
   edit: (id: string, changes: Partial<Section>) => void
 }) {
@@ -20,10 +22,9 @@ export function Canvas({ project, selected, mode, select, edit }: {
   const scroll = useRef(0)
   const [width, setWidth] = useState(0)
   const [urls, setUrls] = useState<Record<string, string>>({})
-  const used = [...new Set(project.order.flatMap(id => {
-    const section = project.sections[id]
-    return section.assetId && !section.hidden ? [section.assetId] : []
-  }))].sort().join(',')
+  const used = [...new Set(sectionsForPage(project, page).flatMap(section =>
+    section.assetId && !section.hidden ? [section.assetId] : [],
+  ))].sort().join(',')
 
   useEffect(() => {
     if (!host.current) return
@@ -52,7 +53,7 @@ export function Canvas({ project, selected, mode, select, edit }: {
     }
   }, [used])
 
-  const html = useMemo(() => renderPage(project, urls, { editing: true }), [project, urls])
+  const html = useMemo(() => renderPage(project, urls, { editing: true, page }), [project, urls, page])
   const scale = Math.min(1, (width || modes[mode]) / modes[mode])
   const handlers = useRef({ selected, edit, select })
   useEffect(() => { handlers.current = { selected, edit, select } }, [selected, edit, select])

@@ -7,6 +7,11 @@ const config: NextConfig = {
   turbopack: { root: import.meta.dirname },
   outputFileTracingRoot: import.meta.dirname,
   poweredByHeader: false,
+  serverExternalPackages: ['playwright', 'playwright-core', 'axe-core', 'sharp'],
+  outputFileTracingIncludes: {
+    '/api/delivery': ['./worker/delivery.mjs', './node_modules/gsap/dist/gsap.min.js',
+      './node_modules/three/build/three*.js', './node_modules/three/LICENSE', './node_modules/axe-core/axe.min.js'],
+  },
   experimental: { cpus: 2 },
 }
 
