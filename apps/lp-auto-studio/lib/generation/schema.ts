@@ -7,6 +7,7 @@ export const generationPlan = z.object({
   projectId: z.uuid(), sectionId: z.uuid(),
   provider: z.enum(['openai', 'replicate']),
   operation: z.enum(['generate', 'edit', 'variation', 'outpaint']),
+  workflowBudget: z.number().int().positive().max(100_000_000).optional(),
   referenceGuide: z.boolean().optional(),
   size: z.enum(sizes), role: z.enum(roles),
   project: z.string().trim().min(1).max(120),
@@ -46,6 +47,7 @@ export const jobSchema = z.object({
   id: z.uuid(), project_id: z.uuid(), status: z.enum(['quoted', 'running', 'succeeded', 'failed', 'cancelled']),
   model: z.string(), provider: generationPlan.shape.provider, estimate: z.number().int(),
   plan: generationPlan, prompt: z.string(), created_at: z.iso.datetime({ offset: true }),
+  reserved_at: z.iso.datetime({ offset: true }).nullable().optional(),
   report: reportSchema.nullable(), failure: z.string().nullable(),
 })
 export type Job = z.infer<typeof jobSchema>

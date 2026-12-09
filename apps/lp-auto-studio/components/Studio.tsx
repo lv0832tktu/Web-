@@ -17,12 +17,13 @@ import { Inspector } from './Inspector'
 import { Outline } from './Outline'
 import { ResearchPanel } from './ResearchPanel'
 
+const WorkflowPanel = dynamic(() => import('./WorkflowPanel').then(module => module.WorkflowPanel))
 const CreativeImagePanel = dynamic(() => import('./CreativeImagePanel').then(module => module.CreativeImagePanel))
 const DesignPanel = dynamic(() => import('./DesignPanel').then(module => module.DesignPanel))
 const DeliveryPanel = dynamic(() => import('./DeliveryPanel').then(module => module.DeliveryPanel))
 const GenerationPanel = dynamic(() => import('./GenerationPanel').then(module => module.GenerationPanel))
 
-type DialogType = 'projects' | 'new' | 'library' | 'history' | 'research' | 'generation' | 'delivery' | 'design' | 'creative-image'
+type DialogType = 'projects' | 'new' | 'library' | 'history' | 'research' | 'generation' | 'delivery' | 'design' | 'creative-image' | 'workflow'
 const lastProjectKey = 'lp-auto-studio-active'
 
 function Dialog({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
@@ -293,7 +294,7 @@ export function Studio() {
     if (section?.type !== 'Header' && section?.type !== 'Footer') setPage(section?.page ?? 'index')
     select(id)
   }
-  const dialogTitle = { projects: 'プロジェクトを開く', new: 'プロジェクトを作成', library: 'セクションライブラリ', history: '保存履歴', research: 'リサーチと企画', generation: 'セクションの画像生成', delivery: '納品と品質検査', design: 'デザイン設計とレビュー', 'creative-image': '広告画像の編集と合成' }
+  const dialogTitle = { projects: 'プロジェクトを開く', new: 'プロジェクトを作成', library: 'セクションライブラリ', history: '保存履歴', research: 'リサーチと企画', generation: 'セクションの画像生成', delivery: '納品と品質検査', design: 'デザイン設計とレビュー', 'creative-image': '広告画像の編集と合成', workflow: '制作フロー' }
   return <div className="studio">
     <header className="topbar">
       <div className="brand"><span className="brand-icon"><Layers3 size={21} /></span><h1>LP Auto Studio</h1></div>
@@ -304,6 +305,7 @@ export function Studio() {
         <button className="icon" aria-label="新規プロジェクト" onClick={() => setDialog('new')} disabled={!project}><Plus size={20} /></button>
         <button className="button research-open" onClick={() => setDialog('research')} disabled={!project}>リサーチと企画</button>
 
+        <button className="button workflow-open" onClick={() => setDialog('workflow')} disabled={!project}>制作フロー</button>
         <button className="button design-open" onClick={() => setDialog('design')} disabled={!project}>デザイン設計</button>
         <button className="button delivery-open" onClick={() => setDialog('delivery')} disabled={!project}>納品・品質検査</button>
       </div>
@@ -365,6 +367,8 @@ export function Studio() {
           <span>{library[type].label}</span><small>{library[type].group}</small><Plus size={16} />
         </button>)}
       </div>}
+      {dialog === 'workflow' && project && <WorkflowPanel project={project} update={updateProject} openResearch={()=>setDialog('research')}
+        openEditor={id=>{selectSection(id);setEditSeed(null);setDialog('creative-image')}} apply={applyGenerated} />}
       {dialog === 'design' && project && <DesignPanel project={project} update={updateProject} />}
       {dialog === 'delivery' && project && <DeliveryPanel project={project} update={updateProject} locate={id => { selectSection(id); setDialog(null) }} />}
       {dialog === 'creative-image' && project && currentSection && <CreativeImagePanel project={project} section={currentSection} seed={editSeed}

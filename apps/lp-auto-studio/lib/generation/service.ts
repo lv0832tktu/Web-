@@ -39,7 +39,7 @@ export async function generationSession(request: Request) {
   return { db, owner: data.user.id, ...config }
 }
 export type Session = NonNullable<Awaited<ReturnType<typeof generationSession>>>
-export const jobFields = 'id,project_id,status,model,provider,estimate,plan,prompt,created_at,report,failure'
+export const jobFields = 'id,project_id,status,model,provider,estimate,plan,prompt,created_at,reserved_at,report,failure'
 
 export type ImageInputs = { product?: Buffer; input?: Buffer; mask?: Buffer; guide?: Buffer }
 

@@ -58,6 +58,7 @@ export async function POST(request: Request) {
     if (!provider || (plan.operation === 'edit' && (!provider.editing || !plan.revision.trim())) ||
       (plan.operation === 'outpaint' && !provider.editing) ||
       (plan.referenceGuide && (!provider.editing || ['edit', 'outpaint'].includes(plan.operation)))) return bad('選択したサービス・編集条件を確認してください。')
+    if (plan.workflowBudget && provider.cost > plan.workflowBudget) return bad('制作予算を超えています。', 409)
     const { data, error } = await session.db.from('studio_image_jobs')
       .insert({
         owner_id: session.owner, project_id: plan.projectId, provider: provider.id,
@@ -123,7 +124,7 @@ export async function POST(request: Request) {
   }
   const { data: reserved, error } = await db.rpc('studio_reserve_creative_generation', {
     p_owner: owner, p_job: job.id, p_job_cap: session.limits.job,
-    p_project_cap: session.limits.project, p_daily_cap: session.limits.daily,
+    p_project_cap: Math.min(session.limits.project, job.plan.workflowBudget ?? session.limits.project), p_daily_cap: session.limits.daily,
   })
   if (error || !reserved) return bad('予算・セクションの実行回数（最大12回）・見積もり期限・実行中のジョブを確認してください。', 409)
   after(() => processGeneration(session, job, inputs))

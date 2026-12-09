@@ -122,3 +122,16 @@ export async function readCreativeLayers(projectId: string, sectionId: string): 
   const db = await database()
   return result(db.transaction('images').objectStore('images').get(layersKey(projectId, sectionId)))
 }
+
+export type WorkflowArchive = { current: import('./workflow/model').Run; history: import('./workflow/model').Run[] }
+export async function readWorkflow(projectId: string): Promise<WorkflowArchive | undefined> {
+  const db = await database()
+  return result(db.transaction('images').objectStore('images').get('workflow:' + projectId))
+}
+export async function writeWorkflow(projectId: string, value: WorkflowArchive) {
+  const db = await database()
+  const transaction = db.transaction('images', 'readwrite')
+  const done = commit(transaction)
+  transaction.objectStore('images').put(value, 'workflow:' + projectId)
+  await done
+}
