@@ -1,0 +1,184 @@
+{
+  "findings": [
+    {
+      "code": "canonical",
+      "severity": "warning",
+      "message": "公開先の正規URLを入力すると canonical とサイトマップを出力できます。",
+      "page": "index.html",
+      "viewport": 1440
+    },
+    {
+      "code": "canonical",
+      "severity": "warning",
+      "message": "公開先の正規URLを入力すると canonical とサイトマップを出力できます。",
+      "page": "products.html",
+      "viewport": 1440
+    },
+    {
+      "code": "canonical",
+      "severity": "warning",
+      "message": "公開先の正規URLを入力すると canonical とサイトマップを出力できます。",
+      "page": "story.html",
+      "viewport": 1440
+    },
+    {
+      "code": "canonical",
+      "severity": "warning",
+      "message": "公開先の正規URLを入力すると canonical とサイトマップを出力できます。",
+      "page": "index.html",
+      "viewport": 768
+    },
+    {
+      "code": "canonical",
+      "severity": "warning",
+      "message": "公開先の正規URLを入力すると canonical とサイトマップを出力できます。",
+      "page": "products.html",
+      "viewport": 768
+    },
+    {
+      "code": "canonical",
+      "severity": "warning",
+      "message": "公開先の正規URLを入力すると canonical とサイトマップを出力できます。",
+      "page": "story.html",
+      "viewport": 768
+    },
+    {
+      "code": "canonical",
+      "severity": "warning",
+      "message": "公開先の正規URLを入力すると canonical とサイトマップを出力できます。",
+      "page": "index.html",
+      "viewport": 375
+    },
+    {
+      "code": "canonical",
+      "severity": "warning",
+      "message": "公開先の正規URLを入力すると canonical とサイトマップを出力できます。",
+      "page": "products.html",
+      "viewport": 375
+    },
+    {
+      "code": "canonical",
+      "severity": "warning",
+      "message": "公開先の正規URLを入力すると canonical とサイトマップを出力できます。",
+      "page": "story.html",
+      "viewport": 375
+    }
+  ],
+  "fixes": [],
+  "measurements": [
+    {
+      "page": "index.html",
+      "viewport": 1440,
+      "height": 1678,
+      "loadMs": 174,
+      "lcpMs": null,
+      "cls": 0,
+      "requests": 5,
+      "transferredBytes": 57749
+    },
+    {
+      "page": "products.html",
+      "viewport": 1440,
+      "height": 900,
+      "loadMs": 68,
+      "lcpMs": 140,
+      "cls": 0,
+      "requests": 4,
+      "transferredBytes": 19250
+    },
+    {
+      "page": "story.html",
+      "viewport": 1440,
+      "height": 967,
+      "loadMs": 112,
+      "lcpMs": 164,
+      "cls": 0,
+      "requests": 4,
+      "transferredBytes": 19622
+    },
+    {
+      "page": "index.html",
+      "viewport": 768,
+      "height": 1164,
+      "loadMs": 96,
+      "lcpMs": 148,
+      "cls": 0,
+      "requests": 5,
+      "transferredBytes": 26647
+    },
+    {
+      "page": "products.html",
+      "viewport": 768,
+      "height": 1024,
+      "loadMs": 108,
+      "lcpMs": 132,
+      "cls": 0,
+      "requests": 4,
+      "transferredBytes": 19250
+    },
+    {
+      "page": "story.html",
+      "viewport": 768,
+      "height": 1024,
+      "loadMs": 102,
+      "lcpMs": 136,
+      "cls": 0,
+      "requests": 5,
+      "transferredBytes": 26102
+    },
+    {
+      "page": "index.html",
+      "viewport": 375,
+      "height": 1302,
+      "loadMs": 114,
+      "lcpMs": 140,
+      "cls": 0,
+      "requests": 5,
+      "transferredBytes": 26647
+    },
+    {
+      "page": "products.html",
+      "viewport": 375,
+      "height": 812,
+      "loadMs": 77,
+      "lcpMs": 108,
+      "cls": 0,
+      "requests": 4,
+      "transferredBytes": 19250
+    },
+    {
+      "page": "story.html",
+      "viewport": 375,
+      "height": 812,
+      "loadMs": 83,
+      "lcpMs": 108,
+      "cls": 0,
+      "requests": 5,
+      "transferredBytes": 26102
+    }
+  ],
+  "files": [
+    "previews/index/desktop/full.png",
+    "previews/index/desktop/full.webp",
+    "previews/index/desktop/sections/00000000-0000-4000-8000-000000000101.png",
+    "previews/index/desktop/sections/00000000-0000-4000-8000-000000000102.png",
+    "previews/index/desktop/sections/00000000-0000-4000-8000-000000000105.png",
+    "previews/index/desktop/sections/00000000-0000-4000-8000-000000000195.png",
+    "previews/products/desktop/full.png",
+    "previews/products/desktop/full.webp",
+    "previews/products/desktop/sections/00000000-0000-4000-8000-000000000101.png",
+    "previews/products/desktop/sections/00000000-0000-4000-8000-000000000104.png",
+    "previews/products/desktop/sections/00000000-0000-4000-8000-000000000195.png",
+    "previews/story/desktop/full.png",
+    "previews/story/desktop/full.webp",
+    "previews/story/desktop/sections/00000000-0000-4000-8000-000000000101.png",
+    "previews/story/desktop/sections/00000000-0000-4000-8000-000000000103.png",
+    "previews/story/desktop/sections/00000000-0000-4000-8000-000000000195.png",
+    "previews/index/mobile/full.png",
+    "previews/index/mobile/full.webp",
+    "previews/products/mobile/full.png",
+    "previews/products/mobile/full.webp",
+    "previews/story/mobile/full.png",
+    "previews/story/mobile/full.webp"
+  ]
+}

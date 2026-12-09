@@ -1,0 +1,70 @@
+{
+  "findings": [
+    {
+      "code": "canonical",
+      "severity": "warning",
+      "message": "公開先の正規URLを入力すると canonical とサイトマップを出力できます。",
+      "page": "index.html",
+      "viewport": 1440
+    },
+    {
+      "code": "canonical",
+      "severity": "warning",
+      "message": "公開先の正規URLを入力すると canonical とサイトマップを出力できます。",
+      "page": "index.html",
+      "viewport": 768
+    },
+    {
+      "code": "canonical",
+      "severity": "warning",
+      "message": "公開先の正規URLを入力すると canonical とサイトマップを出力できます。",
+      "page": "index.html",
+      "viewport": 375
+    }
+  ],
+  "fixes": [],
+  "measurements": [
+    {
+      "page": "index.html",
+      "viewport": 1440,
+      "height": 2144,
+      "loadMs": 120,
+      "lcpMs": null,
+      "cls": 0,
+      "requests": 5,
+      "transferredBytes": 43589
+    },
+    {
+      "page": "index.html",
+      "viewport": 768,
+      "height": 1578,
+      "loadMs": 96,
+      "lcpMs": 124,
+      "cls": 0,
+      "requests": 5,
+      "transferredBytes": 26325
+    },
+    {
+      "page": "index.html",
+      "viewport": 375,
+      "height": 2194,
+      "loadMs": 107,
+      "lcpMs": 144,
+      "cls": 0,
+      "requests": 5,
+      "transferredBytes": 26325
+    }
+  ],
+  "files": [
+    "previews/index/desktop/full.png",
+    "previews/index/desktop/full.webp",
+    "previews/index/desktop/sections/00000000-0000-4000-8000-000000000301.png",
+    "previews/index/desktop/sections/00000000-0000-4000-8000-000000000302.png",
+    "previews/index/desktop/sections/00000000-0000-4000-8000-000000000303.png",
+    "previews/index/desktop/sections/00000000-0000-4000-8000-000000000304.png",
+    "previews/index/desktop/sections/00000000-0000-4000-8000-000000000305.png",
+    "previews/index/desktop/sections/00000000-0000-4000-8000-000000000395.png",
+    "previews/index/mobile/full.png",
+    "previews/index/mobile/full.webp"
+  ]
+}

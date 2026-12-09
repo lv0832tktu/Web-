@@ -1,0 +1,391 @@
+{
+  "sector": "creative",
+  "totalRecipes": 40000,
+  "proposals": [
+    {
+      "id": "design-3uzjfr-frame",
+      "name": "大判の写真面",
+      "concept": "ORBITE / オービットの作品と文脈の編集を中心に、写真を主景にして、短い導入と静かな本文の面を交互に置く。はじめに作品の個性を示し、その後で背景と問い合わせをつなぐ。",
+      "layout": "frame",
+      "typography": "mixed",
+      "writing": "horizontal",
+      "headingScale": 128,
+      "palette": {
+        "background": "#1d1619",
+        "surface": "#2c2123",
+        "text": "#f4f1eb",
+        "primary": "#cb95a8",
+        "accent": "#d99a91",
+        "onPrimary": "#171b19",
+        "onAccent": "#171b19"
+      },
+      "rhythm": "expansive",
+      "imageTreatment": "full",
+      "imagePlacement": "full",
+      "motion": "image",
+      "scores": {
+        "fit": 100,
+        "originality": 90,
+        "legibility": 92,
+        "persuasion": 89
+      },
+      "rationale": [
+        "ブランド適合: はじめに作品の個性を示し、その後で背景と問い合わせをつなぐ。同業種・近接用途のレシピ候補 191 件。",
+        "独自性: 大判の写真が語れる範囲を広く取り、文字が重なる箇所を限定する。 背景とアクセントは商品名と案件文から再構成。",
+        "視認性: 本文は横組み。背景と文字のコントラストを計算。",
+        "訴求力: 既存の行動先へ商品情報をつなぐ。",
+        "使用候補または参照に横長画像。構図の適性に反映。"
+      ],
+      "recipes": [
+        {
+          "id": "WEB-00266",
+          "genre": "website",
+          "style": "luxury",
+          "principle": "大判の写真が語れる範囲を広く取り、文字が重なる箇所を限定する。"
+        },
+        {
+          "id": "LP-00378",
+          "genre": "lp",
+          "style": "editorial",
+          "principle": "大判の写真が語れる範囲を広く取り、文字が重なる箇所を限定する。"
+        },
+        {
+          "id": "UI-00009",
+          "genre": "uiux",
+          "style": "minimal",
+          "principle": "余白と細い罫線で視点を絞り、素材やパッケージの輪郭を明瞭にする。"
+        },
+        {
+          "id": "BNR-00625",
+          "genre": "banner-sns",
+          "style": "brutal",
+          "principle": "大判の写真が語れる範囲を広く取り、文字が重なる箇所を限定する。"
+        }
+      ],
+      "roles": [
+        {
+          "role": "orchestrator",
+          "state": "ready",
+          "summary": "調査 → 比較 → ブラウザー評価 → 人の承認の順で進める。"
+        },
+        {
+          "role": "requirements",
+          "state": "ready",
+          "summary": "クリエイティブサイト・ブランドサイトの案件として構成を比較。"
+        },
+        {
+          "role": "design-research",
+          "state": "ready",
+          "summary": "参照 0 件、レシピ指標 4 分野。構図・情報順序の原則を抽出。"
+        },
+        {
+          "role": "creative-director",
+          "state": "ready",
+          "summary": "大判の写真面。商品起点の配色と写真の位置、明朝とゴシックの書体構成を指定。"
+        },
+        {
+          "role": "ui-ux",
+          "state": "ready",
+          "summary": "はじめに作品の個性を示し、その後で背景と問い合わせをつなぐ。CTAは目的に必要な位置に絞る。"
+        },
+        {
+          "role": "copy-seo",
+          "state": "ready",
+          "summary": "掲載候補 1 項目、要確認 0 項目。確認済み原稿の構造を継承。"
+        },
+        {
+          "role": "visual-assets",
+          "state": "ready",
+          "summary": "使用候補素材 1 点（利用条件メモあり 1 点）。大判の収まりとトリミングを確認。"
+        },
+        {
+          "role": "motion-designer",
+          "state": "ready",
+          "summary": "見出し・写真の視線誘導に限定。動き軽減時にも全情報を表示。"
+        },
+        {
+          "role": "frontend",
+          "state": "ready",
+          "summary": "レイアウト frame、見出し 128% の実装トークンを出力。"
+        },
+        {
+          "role": "responsive",
+          "state": "needs-review",
+          "summary": "375 pxと1440 pxで情報順序、改行、写真クロップを確認する。"
+        },
+        {
+          "role": "quality-assurance",
+          "state": "needs-review",
+          "summary": "レイアウト採用後に横はみ出し、可読性、CTA、アクセシビリティを検証する。"
+        },
+        {
+          "role": "design-review",
+          "state": "needs-review",
+          "summary": "スクリーンショットを比較し、ブランド適合、独自性、読みやすさを人が承認する。"
+        },
+        {
+          "role": "delivery",
+          "state": "needs-review",
+          "summary": "承認後に書き出し、素材台帳と目視確認の範囲を引き継ぐ。"
+        }
+      ]
+    },
+    {
+      "id": "design-3uzjfr-spread",
+      "name": "見開き編集",
+      "concept": "ORBITE / オービットの作品と文脈の編集を中心に、非対称の見開きを使い、導入の写真と次節の説明の間に呼吸を作る。はじめに作品の個性を示し、その後で背景と問い合わせをつなぐ。",
+      "layout": "spread",
+      "typography": "mixed",
+      "writing": "horizontal",
+      "headingScale": 138,
+      "palette": {
+        "background": "#f1e9ea",
+        "surface": "#e9d9d8",
+        "text": "#202123",
+        "primary": "#71383c",
+        "accent": "#946c33",
+        "onPrimary": "#ffffff",
+        "onAccent": "#ffffff"
+      },
+      "rhythm": "expansive",
+      "imageTreatment": "inset",
+      "imagePlacement": "right",
+      "motion": "reveal",
+      "scores": {
+        "fit": 91,
+        "originality": 90,
+        "legibility": 83,
+        "persuasion": 89
+      },
+      "rationale": [
+        "ブランド適合: はじめに作品の個性を示し、その後で背景と問い合わせをつなぐ。同業種・近接用途のレシピ候補 247 件。",
+        "独自性: 写真の重心と対向する余白に見出しを置き、紙面のように情報の強弱を付ける。 背景とアクセントは商品名と案件文から再構成。",
+        "視認性: 本文は横組み。背景と文字のコントラストを計算。",
+        "訴求力: 既存の行動先へ商品情報をつなぐ。",
+        "使用候補または参照に横長画像。構図の適性に反映。"
+      ],
+      "recipes": [
+        {
+          "id": "WEB-00207",
+          "genre": "website",
+          "style": "geometric",
+          "principle": "写真の重心と対向する余白に見出しを置き、紙面のように情報の強弱を付ける。"
+        },
+        {
+          "id": "LP-00158",
+          "genre": "lp",
+          "style": "geometric",
+          "principle": "写真の重心と対向する余白に見出しを置き、紙面のように情報の強弱を付ける。"
+        },
+        {
+          "id": "UI-00009",
+          "genre": "uiux",
+          "style": "minimal",
+          "principle": "余白と細い罫線で視点を絞り、素材やパッケージの輪郭を明瞭にする。"
+        },
+        {
+          "id": "BNR-00874",
+          "genre": "banner-sns",
+          "style": "brutal",
+          "principle": "写真の重心と対向する余白に見出しを置き、紙面のように情報の強弱を付ける。"
+        }
+      ],
+      "roles": [
+        {
+          "role": "orchestrator",
+          "state": "ready",
+          "summary": "調査 → 比較 → ブラウザー評価 → 人の承認の順で進める。"
+        },
+        {
+          "role": "requirements",
+          "state": "ready",
+          "summary": "クリエイティブサイト・ブランドサイトの案件として構成を比較。"
+        },
+        {
+          "role": "design-research",
+          "state": "ready",
+          "summary": "参照 0 件、レシピ指標 4 分野。構図・情報順序の原則を抽出。"
+        },
+        {
+          "role": "creative-director",
+          "state": "ready",
+          "summary": "見開き編集。商品起点の配色と写真の位置、明朝とゴシックの書体構成を指定。"
+        },
+        {
+          "role": "ui-ux",
+          "state": "ready",
+          "summary": "はじめに作品の個性を示し、その後で背景と問い合わせをつなぐ。CTAは目的に必要な位置に絞る。"
+        },
+        {
+          "role": "copy-seo",
+          "state": "ready",
+          "summary": "掲載候補 1 項目、要確認 0 項目。確認済み原稿の構造を継承。"
+        },
+        {
+          "role": "visual-assets",
+          "state": "ready",
+          "summary": "使用候補素材 1 点（利用条件メモあり 1 点）。右寄りの収まりとトリミングを確認。"
+        },
+        {
+          "role": "motion-designer",
+          "state": "ready",
+          "summary": "見出し・写真の視線誘導に限定。動き軽減時にも全情報を表示。"
+        },
+        {
+          "role": "frontend",
+          "state": "ready",
+          "summary": "レイアウト spread、見出し 138% の実装トークンを出力。"
+        },
+        {
+          "role": "responsive",
+          "state": "needs-review",
+          "summary": "375 pxと1440 pxで情報順序、改行、写真クロップを確認する。"
+        },
+        {
+          "role": "quality-assurance",
+          "state": "needs-review",
+          "summary": "レイアウト採用後に横はみ出し、可読性、CTA、アクセシビリティを検証する。"
+        },
+        {
+          "role": "design-review",
+          "state": "needs-review",
+          "summary": "スクリーンショットを比較し、ブランド適合、独自性、読みやすさを人が承認する。"
+        },
+        {
+          "role": "delivery",
+          "state": "needs-review",
+          "summary": "承認後に書き出し、素材台帳と目視確認の範囲を引き継ぐ。"
+        }
+      ]
+    },
+    {
+      "id": "design-3uzjfr-inset",
+      "name": "余白の額装",
+      "concept": "ORBITE / オービットの作品と文脈の編集を中心に、画面の中に余白を持つ額装を作り、写真と読み進める順を分ける。はじめに作品の個性を示し、その後で背景と問い合わせをつなぐ。",
+      "layout": "inset",
+      "typography": "mixed",
+      "writing": "horizontal",
+      "headingScale": 119,
+      "palette": {
+        "background": "#f1ede9",
+        "surface": "#e9e2d8",
+        "text": "#202123",
+        "primary": "#715038",
+        "accent": "#943633",
+        "onPrimary": "#ffffff",
+        "onAccent": "#ffffff"
+      },
+      "rhythm": "quiet",
+      "imageTreatment": "inset",
+      "imagePlacement": "left",
+      "motion": "reveal",
+      "scores": {
+        "fit": 84,
+        "originality": 90,
+        "legibility": 93,
+        "persuasion": 89
+      },
+      "rationale": [
+        "ブランド適合: はじめに作品の個性を示し、その後で背景と問い合わせをつなぐ。同業種・近接用途のレシピ候補 1044 件。",
+        "独自性: 余白と細い罫線で視点を絞り、素材やパッケージの輪郭を明瞭にする。 背景とアクセントは商品名と案件文から再構成。",
+        "視認性: 本文は横組み。背景と文字のコントラストを計算。",
+        "訴求力: 既存の行動先へ商品情報をつなぐ。",
+        "使用候補または参照に横長画像。構図の適性に反映。"
+      ],
+      "recipes": [
+        {
+          "id": "WEB-00556",
+          "genre": "website",
+          "style": "editorial",
+          "principle": "余白と細い罫線で視点を絞り、素材やパッケージの輪郭を明瞭にする。"
+        },
+        {
+          "id": "LP-00564",
+          "genre": "lp",
+          "style": "brutal",
+          "principle": "余白と細い罫線で視点を絞り、素材やパッケージの輪郭を明瞭にする。"
+        },
+        {
+          "id": "UI-00009",
+          "genre": "uiux",
+          "style": "minimal",
+          "principle": "余白と細い罫線で視点を絞り、素材やパッケージの輪郭を明瞭にする。"
+        },
+        {
+          "id": "BNR-00122",
+          "genre": "banner-sns",
+          "style": "natural",
+          "principle": "余白と細い罫線で視点を絞り、素材やパッケージの輪郭を明瞭にする。"
+        }
+      ],
+      "roles": [
+        {
+          "role": "orchestrator",
+          "state": "ready",
+          "summary": "調査 → 比較 → ブラウザー評価 → 人の承認の順で進める。"
+        },
+        {
+          "role": "requirements",
+          "state": "ready",
+          "summary": "クリエイティブサイト・ブランドサイトの案件として構成を比較。"
+        },
+        {
+          "role": "design-research",
+          "state": "ready",
+          "summary": "参照 0 件、レシピ指標 4 分野。構図・情報順序の原則を抽出。"
+        },
+        {
+          "role": "creative-director",
+          "state": "ready",
+          "summary": "余白の額装。商品起点の配色と写真の位置、明朝とゴシックの書体構成を指定。"
+        },
+        {
+          "role": "ui-ux",
+          "state": "ready",
+          "summary": "はじめに作品の個性を示し、その後で背景と問い合わせをつなぐ。CTAは目的に必要な位置に絞る。"
+        },
+        {
+          "role": "copy-seo",
+          "state": "ready",
+          "summary": "掲載候補 1 項目、要確認 0 項目。確認済み原稿の構造を継承。"
+        },
+        {
+          "role": "visual-assets",
+          "state": "ready",
+          "summary": "使用候補素材 1 点（利用条件メモあり 1 点）。左寄りの収まりとトリミングを確認。"
+        },
+        {
+          "role": "motion-designer",
+          "state": "ready",
+          "summary": "見出し・写真の視線誘導に限定。動き軽減時にも全情報を表示。"
+        },
+        {
+          "role": "frontend",
+          "state": "ready",
+          "summary": "レイアウト inset、見出し 119% の実装トークンを出力。"
+        },
+        {
+          "role": "responsive",
+          "state": "needs-review",
+          "summary": "375 pxと1440 pxで情報順序、改行、写真クロップを確認する。"
+        },
+        {
+          "role": "quality-assurance",
+          "state": "needs-review",
+          "summary": "レイアウト採用後に横はみ出し、可読性、CTA、アクセシビリティを検証する。"
+        },
+        {
+          "role": "design-review",
+          "state": "needs-review",
+          "summary": "スクリーンショットを比較し、ブランド適合、独自性、読みやすさを人が承認する。"
+        },
+        {
+          "role": "delivery",
+          "state": "needs-review",
+          "summary": "承認後に書き出し、素材台帳と目視確認の範囲を引き継ぐ。"
+        }
+      ]
+    }
+  ],
+  "recommendedId": "design-3uzjfr-frame"
+}

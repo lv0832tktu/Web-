@@ -1,0 +1,388 @@
+{
+  "sector": "supplements",
+  "totalRecipes": 40000,
+  "proposals": [
+    {
+      "id": "design-10okepk-rail",
+      "name": "情報の二軸",
+      "concept": "Grain Note / 粒のノートの表示情報の比較しやすさを中心に、説明と視覚資料を別の軸に置き、仕様や比較を拾い読みしやすくする。確認済みの原材料と摂取の目安に迷わずたどれる構造にする。",
+      "layout": "rail",
+      "typography": "sans",
+      "writing": "horizontal",
+      "headingScale": 101,
+      "palette": {
+        "background": "#f5f7f3",
+        "surface": "#e7ede3",
+        "text": "#202123",
+        "primary": "#576d3c",
+        "accent": "#798f38",
+        "onPrimary": "#ffffff",
+        "onAccent": "#171b19"
+      },
+      "rhythm": "modular",
+      "imageTreatment": "border",
+      "imagePlacement": "right",
+      "motion": "none",
+      "scores": {
+        "fit": 90,
+        "originality": 78,
+        "legibility": 83,
+        "persuasion": 94
+      },
+      "rationale": [
+        "ブランド適合: 確認済みの原材料と摂取の目安に迷わずたどれる構造にする。同業種・近接用途のレシピ候補 0 件。",
+        "独自性: 画像と説明を安定した別軸に揃え、比較項目と行動の位置を明快にする。 背景とアクセントは商品名と案件文から再構成。",
+        "視認性: 本文は横組み。背景と文字のコントラストを計算。",
+        "訴求力: 既存の行動先へ商品情報をつなぐ。"
+      ],
+      "recipes": [
+        {
+          "id": "LP-00024",
+          "genre": "lp",
+          "style": "wamodern",
+          "principle": "画像と説明を安定した別軸に揃え、比較項目と行動の位置を明快にする。"
+        },
+        {
+          "id": "WEB-00029",
+          "genre": "website",
+          "style": "wamodern",
+          "principle": "画像と説明を安定した別軸に揃え、比較項目と行動の位置を明快にする。"
+        },
+        {
+          "id": "BNR-00097",
+          "genre": "banner-sns",
+          "style": "tech",
+          "principle": "画像と説明を安定した別軸に揃え、比較項目と行動の位置を明快にする。"
+        },
+        {
+          "id": "UI-00009",
+          "genre": "uiux",
+          "style": "minimal",
+          "principle": "余白と細い罫線で視点を絞り、素材やパッケージの輪郭を明瞭にする。"
+        }
+      ],
+      "roles": [
+        {
+          "role": "orchestrator",
+          "state": "ready",
+          "summary": "調査 → 比較 → ブラウザー評価 → 人の承認の順で進める。"
+        },
+        {
+          "role": "requirements",
+          "state": "ready",
+          "summary": "サプリメント・販売LPの案件として構成を比較。"
+        },
+        {
+          "role": "design-research",
+          "state": "ready",
+          "summary": "参照 0 件、レシピ指標 4 分野。構図・情報順序の原則を抽出。"
+        },
+        {
+          "role": "creative-director",
+          "state": "ready",
+          "summary": "情報の二軸。商品起点の配色と写真の位置、ゴシック中心の書体構成を指定。"
+        },
+        {
+          "role": "ui-ux",
+          "state": "ready",
+          "summary": "確認済みの原材料と摂取の目安に迷わずたどれる構造にする。CTAは目的に必要な位置に絞る。"
+        },
+        {
+          "role": "copy-seo",
+          "state": "ready",
+          "summary": "掲載候補 1 項目、要確認 0 項目。確認済み原稿の構造を継承。"
+        },
+        {
+          "role": "visual-assets",
+          "state": "ready",
+          "summary": "使用候補素材 1 点（利用条件メモあり 1 点）。右寄りの収まりとトリミングを確認。"
+        },
+        {
+          "role": "motion-designer",
+          "state": "ready",
+          "summary": "静止画で意図を伝える。"
+        },
+        {
+          "role": "frontend",
+          "state": "ready",
+          "summary": "レイアウト rail、見出し 101% の実装トークンを出力。"
+        },
+        {
+          "role": "responsive",
+          "state": "needs-review",
+          "summary": "375 pxと1440 pxで情報順序、改行、写真クロップを確認する。"
+        },
+        {
+          "role": "quality-assurance",
+          "state": "needs-review",
+          "summary": "レイアウト採用後に横はみ出し、可読性、CTA、アクセシビリティを検証する。"
+        },
+        {
+          "role": "design-review",
+          "state": "needs-review",
+          "summary": "スクリーンショットを比較し、ブランド適合、独自性、読みやすさを人が承認する。"
+        },
+        {
+          "role": "delivery",
+          "state": "needs-review",
+          "summary": "承認後に書き出し、素材台帳と目視確認の範囲を引き継ぐ。"
+        }
+      ]
+    },
+    {
+      "id": "design-10okepk-column",
+      "name": "一列の語り",
+      "concept": "Grain Note / 粒のノートの表示情報の比較しやすさを中心に、一列に視線を集め、各節がひとつの問いに答える流れを作る。確認済みの原材料と摂取の目安に迷わずたどれる構造にする。",
+      "layout": "column",
+      "typography": "sans",
+      "writing": "horizontal",
+      "headingScale": 108,
+      "palette": {
+        "background": "#f3f7f4",
+        "surface": "#e3ede7",
+        "text": "#202123",
+        "primary": "#3c6d47",
+        "accent": "#388f3b",
+        "onPrimary": "#ffffff",
+        "onAccent": "#000000"
+      },
+      "rhythm": "quiet",
+      "imageTreatment": "border",
+      "imagePlacement": "left",
+      "motion": "none",
+      "scores": {
+        "fit": 83,
+        "originality": 78,
+        "legibility": 89,
+        "persuasion": 94
+      },
+      "rationale": [
+        "ブランド適合: 確認済みの原材料と摂取の目安に迷わずたどれる構造にする。同業種・近接用途のレシピ候補 0 件。",
+        "独自性: 本文幅を揃え、節の密度に応じた区切りで長文と購入情報をつなぐ。 背景とアクセントは商品名と案件文から再構成。",
+        "視認性: 本文は横組み。背景と文字のコントラストを計算。",
+        "訴求力: 既存の行動先へ商品情報をつなぐ。"
+      ],
+      "recipes": [
+        {
+          "id": "LP-00053",
+          "genre": "lp",
+          "style": "geometric",
+          "principle": "写真の重心と対向する余白に見出しを置き、紙面のように情報の強弱を付ける。"
+        },
+        {
+          "id": "WEB-00004",
+          "genre": "website",
+          "style": "natural",
+          "principle": "写真の重心と対向する余白に見出しを置き、紙面のように情報の強弱を付ける。"
+        },
+        {
+          "id": "BNR-00539",
+          "genre": "banner-sns",
+          "style": "minimal",
+          "principle": "本文幅を揃え、節の密度に応じた区切りで長文と購入情報をつなぐ。"
+        },
+        {
+          "id": "UI-00009",
+          "genre": "uiux",
+          "style": "minimal",
+          "principle": "余白と細い罫線で視点を絞り、素材やパッケージの輪郭を明瞭にする。"
+        }
+      ],
+      "roles": [
+        {
+          "role": "orchestrator",
+          "state": "ready",
+          "summary": "調査 → 比較 → ブラウザー評価 → 人の承認の順で進める。"
+        },
+        {
+          "role": "requirements",
+          "state": "ready",
+          "summary": "サプリメント・販売LPの案件として構成を比較。"
+        },
+        {
+          "role": "design-research",
+          "state": "ready",
+          "summary": "参照 0 件、レシピ指標 4 分野。構図・情報順序の原則を抽出。"
+        },
+        {
+          "role": "creative-director",
+          "state": "ready",
+          "summary": "一列の語り。商品起点の配色と写真の位置、ゴシック中心の書体構成を指定。"
+        },
+        {
+          "role": "ui-ux",
+          "state": "ready",
+          "summary": "確認済みの原材料と摂取の目安に迷わずたどれる構造にする。CTAは目的に必要な位置に絞る。"
+        },
+        {
+          "role": "copy-seo",
+          "state": "ready",
+          "summary": "掲載候補 1 項目、要確認 0 項目。確認済み原稿の構造を継承。"
+        },
+        {
+          "role": "visual-assets",
+          "state": "ready",
+          "summary": "使用候補素材 1 点（利用条件メモあり 1 点）。左寄りの収まりとトリミングを確認。"
+        },
+        {
+          "role": "motion-designer",
+          "state": "ready",
+          "summary": "静止画で意図を伝える。"
+        },
+        {
+          "role": "frontend",
+          "state": "ready",
+          "summary": "レイアウト column、見出し 108% の実装トークンを出力。"
+        },
+        {
+          "role": "responsive",
+          "state": "needs-review",
+          "summary": "375 pxと1440 pxで情報順序、改行、写真クロップを確認する。"
+        },
+        {
+          "role": "quality-assurance",
+          "state": "needs-review",
+          "summary": "レイアウト採用後に横はみ出し、可読性、CTA、アクセシビリティを検証する。"
+        },
+        {
+          "role": "design-review",
+          "state": "needs-review",
+          "summary": "スクリーンショットを比較し、ブランド適合、独自性、読みやすさを人が承認する。"
+        },
+        {
+          "role": "delivery",
+          "state": "needs-review",
+          "summary": "承認後に書き出し、素材台帳と目視確認の範囲を引き継ぐ。"
+        }
+      ]
+    },
+    {
+      "id": "design-10okepk-inset",
+      "name": "余白の額装",
+      "concept": "Grain Note / 粒のノートの表示情報の比較しやすさを中心に、画面の中に余白を持つ額装を作り、写真と読み進める順を分ける。確認済みの原材料と摂取の目安に迷わずたどれる構造にする。",
+      "layout": "inset",
+      "typography": "sans",
+      "writing": "horizontal",
+      "headingScale": 120,
+      "palette": {
+        "background": "#f3f7f5",
+        "surface": "#e3ede9",
+        "text": "#202123",
+        "primary": "#3c6d52",
+        "accent": "#388f4e",
+        "onPrimary": "#ffffff",
+        "onAccent": "#000000"
+      },
+      "rhythm": "quiet",
+      "imageTreatment": "inset",
+      "imagePlacement": "right",
+      "motion": "none",
+      "scores": {
+        "fit": 76,
+        "originality": 90,
+        "legibility": 85,
+        "persuasion": 89
+      },
+      "rationale": [
+        "ブランド適合: 確認済みの原材料と摂取の目安に迷わずたどれる構造にする。同業種・近接用途のレシピ候補 0 件。",
+        "独自性: 余白と細い罫線で視点を絞り、素材やパッケージの輪郭を明瞭にする。 背景とアクセントは商品名と案件文から再構成。",
+        "視認性: 本文は横組み。背景と文字のコントラストを計算。",
+        "訴求力: 既存の行動先へ商品情報をつなぐ。"
+      ],
+      "recipes": [
+        {
+          "id": "LP-00006",
+          "genre": "lp",
+          "style": "cinematic",
+          "principle": "余白と細い罫線で視点を絞り、素材やパッケージの輪郭を明瞭にする。"
+        },
+        {
+          "id": "WEB-00002",
+          "genre": "website",
+          "style": "natural",
+          "principle": "余白と細い罫線で視点を絞り、素材やパッケージの輪郭を明瞭にする。"
+        },
+        {
+          "id": "BNR-00018",
+          "genre": "banner-sns",
+          "style": "natural",
+          "principle": "余白と細い罫線で視点を絞り、素材やパッケージの輪郭を明瞭にする。"
+        },
+        {
+          "id": "UI-00009",
+          "genre": "uiux",
+          "style": "minimal",
+          "principle": "余白と細い罫線で視点を絞り、素材やパッケージの輪郭を明瞭にする。"
+        }
+      ],
+      "roles": [
+        {
+          "role": "orchestrator",
+          "state": "ready",
+          "summary": "調査 → 比較 → ブラウザー評価 → 人の承認の順で進める。"
+        },
+        {
+          "role": "requirements",
+          "state": "ready",
+          "summary": "サプリメント・販売LPの案件として構成を比較。"
+        },
+        {
+          "role": "design-research",
+          "state": "ready",
+          "summary": "参照 0 件、レシピ指標 4 分野。構図・情報順序の原則を抽出。"
+        },
+        {
+          "role": "creative-director",
+          "state": "ready",
+          "summary": "余白の額装。商品起点の配色と写真の位置、ゴシック中心の書体構成を指定。"
+        },
+        {
+          "role": "ui-ux",
+          "state": "ready",
+          "summary": "確認済みの原材料と摂取の目安に迷わずたどれる構造にする。CTAは目的に必要な位置に絞る。"
+        },
+        {
+          "role": "copy-seo",
+          "state": "ready",
+          "summary": "掲載候補 1 項目、要確認 0 項目。確認済み原稿の構造を継承。"
+        },
+        {
+          "role": "visual-assets",
+          "state": "ready",
+          "summary": "使用候補素材 1 点（利用条件メモあり 1 点）。右寄りの収まりとトリミングを確認。"
+        },
+        {
+          "role": "motion-designer",
+          "state": "ready",
+          "summary": "静止画で意図を伝える。"
+        },
+        {
+          "role": "frontend",
+          "state": "ready",
+          "summary": "レイアウト inset、見出し 120% の実装トークンを出力。"
+        },
+        {
+          "role": "responsive",
+          "state": "needs-review",
+          "summary": "375 pxと1440 pxで情報順序、改行、写真クロップを確認する。"
+        },
+        {
+          "role": "quality-assurance",
+          "state": "needs-review",
+          "summary": "レイアウト採用後に横はみ出し、可読性、CTA、アクセシビリティを検証する。"
+        },
+        {
+          "role": "design-review",
+          "state": "needs-review",
+          "summary": "スクリーンショットを比較し、ブランド適合、独自性、読みやすさを人が承認する。"
+        },
+        {
+          "role": "delivery",
+          "state": "needs-review",
+          "summary": "承認後に書き出し、素材台帳と目視確認の範囲を引き継ぐ。"
+        }
+      ]
+    }
+  ],
+  "recommendedId": "design-10okepk-rail"
+}

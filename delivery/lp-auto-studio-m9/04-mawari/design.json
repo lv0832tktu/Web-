@@ -1,0 +1,388 @@
+{
+  "sector": "corporate",
+  "totalRecipes": 40000,
+  "proposals": [
+    {
+      "id": "design-13744q9-column",
+      "name": "一列の語り",
+      "concept": "間割設計室の事業と窓口の整理を中心に、一列に視線を集め、各節がひとつの問いに答える流れを作る。事業、根拠、問い合わせの順で情報を探せるようにする。",
+      "layout": "column",
+      "typography": "sans",
+      "writing": "horizontal",
+      "headingScale": 110,
+      "palette": {
+        "background": "#f3f4f6",
+        "surface": "#e4e3ed",
+        "text": "#202123",
+        "primary": "#3e436a",
+        "accent": "#473b8c",
+        "onPrimary": "#ffffff",
+        "onAccent": "#ffffff"
+      },
+      "rhythm": "quiet",
+      "imageTreatment": "border",
+      "imagePlacement": "left",
+      "motion": "none",
+      "scores": {
+        "fit": 97,
+        "originality": 78,
+        "legibility": 99,
+        "persuasion": 94
+      },
+      "rationale": [
+        "ブランド適合: 事業、根拠、問い合わせの順で情報を探せるようにする。同業種・近接用途のレシピ候補 140 件。",
+        "独自性: 本文幅を揃え、節の密度に応じた区切りで長文と購入情報をつなぐ。 背景とアクセントは商品名と案件文から再構成。",
+        "視認性: 本文は横組み。背景と文字のコントラストを計算。",
+        "訴求力: 既存の行動先へ商品情報をつなぐ。"
+      ],
+      "recipes": [
+        {
+          "id": "WEB-00013",
+          "genre": "website",
+          "style": "trust",
+          "principle": "写真の重心と対向する余白に見出しを置き、紙面のように情報の強弱を付ける。"
+        },
+        {
+          "id": "LP-00068",
+          "genre": "lp",
+          "style": "geometric",
+          "principle": "写真の重心と対向する余白に見出しを置き、紙面のように情報の強弱を付ける。"
+        },
+        {
+          "id": "UI-00010",
+          "genre": "uiux",
+          "style": "pastel",
+          "principle": "余白と細い罫線で視点を絞り、素材やパッケージの輪郭を明瞭にする。"
+        },
+        {
+          "id": "BNR-00492",
+          "genre": "banner-sns",
+          "style": "editorial",
+          "principle": "本文幅を揃え、節の密度に応じた区切りで長文と購入情報をつなぐ。"
+        }
+      ],
+      "roles": [
+        {
+          "role": "orchestrator",
+          "state": "ready",
+          "summary": "調査 → 比較 → ブラウザー評価 → 人の承認の順で進める。"
+        },
+        {
+          "role": "requirements",
+          "state": "ready",
+          "summary": "企業サイト・ブランドサイトの案件として構成を比較。"
+        },
+        {
+          "role": "design-research",
+          "state": "ready",
+          "summary": "参照 0 件、レシピ指標 4 分野。構図・情報順序の原則を抽出。"
+        },
+        {
+          "role": "creative-director",
+          "state": "ready",
+          "summary": "一列の語り。商品起点の配色と写真の位置、ゴシック中心の書体構成を指定。"
+        },
+        {
+          "role": "ui-ux",
+          "state": "ready",
+          "summary": "事業、根拠、問い合わせの順で情報を探せるようにする。CTAは目的に必要な位置に絞る。"
+        },
+        {
+          "role": "copy-seo",
+          "state": "ready",
+          "summary": "掲載候補 1 項目、要確認 0 項目。確認済み原稿の構造を継承。"
+        },
+        {
+          "role": "visual-assets",
+          "state": "ready",
+          "summary": "使用候補素材 1 点（利用条件メモあり 1 点）。左寄りの収まりとトリミングを確認。"
+        },
+        {
+          "role": "motion-designer",
+          "state": "ready",
+          "summary": "静止画で意図を伝える。"
+        },
+        {
+          "role": "frontend",
+          "state": "ready",
+          "summary": "レイアウト column、見出し 110% の実装トークンを出力。"
+        },
+        {
+          "role": "responsive",
+          "state": "needs-review",
+          "summary": "375 pxと1440 pxで情報順序、改行、写真クロップを確認する。"
+        },
+        {
+          "role": "quality-assurance",
+          "state": "needs-review",
+          "summary": "レイアウト採用後に横はみ出し、可読性、CTA、アクセシビリティを検証する。"
+        },
+        {
+          "role": "design-review",
+          "state": "needs-review",
+          "summary": "スクリーンショットを比較し、ブランド適合、独自性、読みやすさを人が承認する。"
+        },
+        {
+          "role": "delivery",
+          "state": "needs-review",
+          "summary": "承認後に書き出し、素材台帳と目視確認の範囲を引き継ぐ。"
+        }
+      ]
+    },
+    {
+      "id": "design-13744q9-spread",
+      "name": "見開き編集",
+      "concept": "間割設計室の事業と窓口の整理を中心に、非対称の見開きを使い、導入の写真と次節の説明の間に呼吸を作る。事業、根拠、問い合わせの順で情報を探せるようにする。",
+      "layout": "spread",
+      "typography": "sans",
+      "writing": "horizontal",
+      "headingScale": 134,
+      "palette": {
+        "background": "#f3f5f6",
+        "surface": "#e3e6ed",
+        "text": "#202123",
+        "primary": "#3e516a",
+        "accent": "#4f3b8c",
+        "onPrimary": "#ffffff",
+        "onAccent": "#ffffff"
+      },
+      "rhythm": "expansive",
+      "imageTreatment": "inset",
+      "imagePlacement": "left",
+      "motion": "reveal",
+      "scores": {
+        "fit": 84,
+        "originality": 90,
+        "legibility": 95,
+        "persuasion": 89
+      },
+      "rationale": [
+        "ブランド適合: 事業、根拠、問い合わせの順で情報を探せるようにする。同業種・近接用途のレシピ候補 1733 件。",
+        "独自性: 写真の重心と対向する余白に見出しを置き、紙面のように情報の強弱を付ける。 背景とアクセントは商品名と案件文から再構成。",
+        "視認性: 本文は横組み。背景と文字のコントラストを計算。",
+        "訴求力: 既存の行動先へ商品情報をつなぐ。"
+      ],
+      "recipes": [
+        {
+          "id": "WEB-00013",
+          "genre": "website",
+          "style": "trust",
+          "principle": "写真の重心と対向する余白に見出しを置き、紙面のように情報の強弱を付ける。"
+        },
+        {
+          "id": "LP-00068",
+          "genre": "lp",
+          "style": "geometric",
+          "principle": "写真の重心と対向する余白に見出しを置き、紙面のように情報の強弱を付ける。"
+        },
+        {
+          "id": "UI-00010",
+          "genre": "uiux",
+          "style": "pastel",
+          "principle": "余白と細い罫線で視点を絞り、素材やパッケージの輪郭を明瞭にする。"
+        },
+        {
+          "id": "BNR-00213",
+          "genre": "banner-sns",
+          "style": "editorial",
+          "principle": "写真の重心と対向する余白に見出しを置き、紙面のように情報の強弱を付ける。"
+        }
+      ],
+      "roles": [
+        {
+          "role": "orchestrator",
+          "state": "ready",
+          "summary": "調査 → 比較 → ブラウザー評価 → 人の承認の順で進める。"
+        },
+        {
+          "role": "requirements",
+          "state": "ready",
+          "summary": "企業サイト・ブランドサイトの案件として構成を比較。"
+        },
+        {
+          "role": "design-research",
+          "state": "ready",
+          "summary": "参照 0 件、レシピ指標 4 分野。構図・情報順序の原則を抽出。"
+        },
+        {
+          "role": "creative-director",
+          "state": "ready",
+          "summary": "見開き編集。商品起点の配色と写真の位置、ゴシック中心の書体構成を指定。"
+        },
+        {
+          "role": "ui-ux",
+          "state": "ready",
+          "summary": "事業、根拠、問い合わせの順で情報を探せるようにする。CTAは目的に必要な位置に絞る。"
+        },
+        {
+          "role": "copy-seo",
+          "state": "ready",
+          "summary": "掲載候補 1 項目、要確認 0 項目。確認済み原稿の構造を継承。"
+        },
+        {
+          "role": "visual-assets",
+          "state": "ready",
+          "summary": "使用候補素材 1 点（利用条件メモあり 1 点）。左寄りの収まりとトリミングを確認。"
+        },
+        {
+          "role": "motion-designer",
+          "state": "ready",
+          "summary": "見出し・写真の視線誘導に限定。動き軽減時にも全情報を表示。"
+        },
+        {
+          "role": "frontend",
+          "state": "ready",
+          "summary": "レイアウト spread、見出し 134% の実装トークンを出力。"
+        },
+        {
+          "role": "responsive",
+          "state": "needs-review",
+          "summary": "375 pxと1440 pxで情報順序、改行、写真クロップを確認する。"
+        },
+        {
+          "role": "quality-assurance",
+          "state": "needs-review",
+          "summary": "レイアウト採用後に横はみ出し、可読性、CTA、アクセシビリティを検証する。"
+        },
+        {
+          "role": "design-review",
+          "state": "needs-review",
+          "summary": "スクリーンショットを比較し、ブランド適合、独自性、読みやすさを人が承認する。"
+        },
+        {
+          "role": "delivery",
+          "state": "needs-review",
+          "summary": "承認後に書き出し、素材台帳と目視確認の範囲を引き継ぐ。"
+        }
+      ]
+    },
+    {
+      "id": "design-13744q9-rail",
+      "name": "情報の二軸",
+      "concept": "間割設計室の事業と窓口の整理を中心に、説明と視覚資料を別の軸に置き、仕様や比較を拾い読みしやすくする。事業、根拠、問い合わせの順で情報を探せるようにする。",
+      "layout": "rail",
+      "typography": "sans",
+      "writing": "horizontal",
+      "headingScale": 105,
+      "palette": {
+        "background": "#f3f6f6",
+        "surface": "#e3eaed",
+        "text": "#202123",
+        "primary": "#3e666a",
+        "accent": "#3b408c",
+        "onPrimary": "#ffffff",
+        "onAccent": "#ffffff"
+      },
+      "rhythm": "modular",
+      "imageTreatment": "border",
+      "imagePlacement": "right",
+      "motion": "none",
+      "scores": {
+        "fit": 91,
+        "originality": 78,
+        "legibility": 89,
+        "persuasion": 94
+      },
+      "rationale": [
+        "ブランド適合: 事業、根拠、問い合わせの順で情報を探せるようにする。同業種・近接用途のレシピ候補 1954 件。",
+        "独自性: 画像と説明を安定した別軸に揃え、比較項目と行動の位置を明快にする。 背景とアクセントは商品名と案件文から再構成。",
+        "視認性: 本文は横組み。背景と文字のコントラストを計算。",
+        "訴求力: 既存の行動先へ商品情報をつなぐ。"
+      ],
+      "recipes": [
+        {
+          "id": "WEB-00014",
+          "genre": "website",
+          "style": "trust",
+          "principle": "画像と説明を安定した別軸に揃え、比較項目と行動の位置を明快にする。"
+        },
+        {
+          "id": "LP-00032",
+          "genre": "lp",
+          "style": "trust",
+          "principle": "画像と説明を安定した別軸に揃え、比較項目と行動の位置を明快にする。"
+        },
+        {
+          "id": "UI-00010",
+          "genre": "uiux",
+          "style": "pastel",
+          "principle": "余白と細い罫線で視点を絞り、素材やパッケージの輪郭を明瞭にする。"
+        },
+        {
+          "id": "BNR-00226",
+          "genre": "banner-sns",
+          "style": "wamodern",
+          "principle": "画像と説明を安定した別軸に揃え、比較項目と行動の位置を明快にする。"
+        }
+      ],
+      "roles": [
+        {
+          "role": "orchestrator",
+          "state": "ready",
+          "summary": "調査 → 比較 → ブラウザー評価 → 人の承認の順で進める。"
+        },
+        {
+          "role": "requirements",
+          "state": "ready",
+          "summary": "企業サイト・ブランドサイトの案件として構成を比較。"
+        },
+        {
+          "role": "design-research",
+          "state": "ready",
+          "summary": "参照 0 件、レシピ指標 4 分野。構図・情報順序の原則を抽出。"
+        },
+        {
+          "role": "creative-director",
+          "state": "ready",
+          "summary": "情報の二軸。商品起点の配色と写真の位置、ゴシック中心の書体構成を指定。"
+        },
+        {
+          "role": "ui-ux",
+          "state": "ready",
+          "summary": "事業、根拠、問い合わせの順で情報を探せるようにする。CTAは目的に必要な位置に絞る。"
+        },
+        {
+          "role": "copy-seo",
+          "state": "ready",
+          "summary": "掲載候補 1 項目、要確認 0 項目。確認済み原稿の構造を継承。"
+        },
+        {
+          "role": "visual-assets",
+          "state": "ready",
+          "summary": "使用候補素材 1 点（利用条件メモあり 1 点）。右寄りの収まりとトリミングを確認。"
+        },
+        {
+          "role": "motion-designer",
+          "state": "ready",
+          "summary": "静止画で意図を伝える。"
+        },
+        {
+          "role": "frontend",
+          "state": "ready",
+          "summary": "レイアウト rail、見出し 105% の実装トークンを出力。"
+        },
+        {
+          "role": "responsive",
+          "state": "needs-review",
+          "summary": "375 pxと1440 pxで情報順序、改行、写真クロップを確認する。"
+        },
+        {
+          "role": "quality-assurance",
+          "state": "needs-review",
+          "summary": "レイアウト採用後に横はみ出し、可読性、CTA、アクセシビリティを検証する。"
+        },
+        {
+          "role": "design-review",
+          "state": "needs-review",
+          "summary": "スクリーンショットを比較し、ブランド適合、独自性、読みやすさを人が承認する。"
+        },
+        {
+          "role": "delivery",
+          "state": "needs-review",
+          "summary": "承認後に書き出し、素材台帳と目視確認の範囲を引き継ぐ。"
+        }
+      ]
+    }
+  ],
+  "recommendedId": "design-13744q9-column"
+}

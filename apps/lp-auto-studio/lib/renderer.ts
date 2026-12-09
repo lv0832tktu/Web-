@@ -56,6 +56,19 @@ function entries(section: Section) {
 
 export type ResponsiveImages = Record<string, { path: string; width: number }[]>
 
+function imageSizes(section: Section) {
+  const art = section.art
+  if (art?.align === 'full' || art?.layout === 'frame') return '(max-width: 1456px) 88vw, 1280px'
+  if (art?.layout === 'column') return '(max-width: 950px) 88vw, 832px'
+  if (art?.layout === 'spread' || art?.layout === 'inset' || art?.layout === 'rail' && section.type === 'Hero') {
+    return '(max-width: 700px) 88vw, (max-width: 1456px) 49vw, 700px'
+  }
+  if (art?.layout === 'rail') return '(max-width: 740px) 88vw, 650px'
+  return section.variant === 'split' || section.variant === 'reverse'
+    ? '(max-width: 640px) 88vw, (max-width: 1456px) 41vw, 600px'
+    : section.variant === 'feature' ? '(max-width: 1364px) 88vw, 1200px' : '(max-width: 820px) 88vw, 720px'
+}
+
 function media(section: Section, project: Project, urls: Record<string, string>, responsive?: ResponsiveImages, stage = false) {
   const asset = section.assetId ? project.assets[section.assetId] : null
   const url = asset ? urls[asset.id] : ''
@@ -65,7 +78,7 @@ function media(section: Section, project: Project, urls: Record<string, string>,
   if (!asset || !url) return ''
   const loading = section.type === 'Hero' ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"'
   const variants = responsive?.[asset.id]
-  const srcset = variants?.length ? ` srcset="${variants.map(item => `${escapeHtml(item.path)} ${item.width}w`).join(', ')}" sizes="${section.variant === 'split' || section.variant === 'reverse' ? '(max-width: 640px) 90vw, (max-width: 1200px) 45vw, 600px' : '(max-width: 820px) 90vw, 900px'}"` : ''
+  const srcset = variants?.length ? ` srcset="${variants.map(item => `${escapeHtml(item.path)} ${item.width}w`).join(', ')}" sizes="${imageSizes(section)}"` : ''
   const orientation = asset.width / asset.height < .88 ? 'portrait' : asset.width / asset.height > 1.18 ? 'landscape' : 'square'
   return `<figure class="media"><img data-orientation="${orientation}"${srcset} src="${escapeHtml(url)}" alt="${escapeHtml(section.alt)}" width="${asset.width}" height="${asset.height}" ${loading} style="object-fit:${section.fit};object-position:${section.focalX}% ${section.focalY}%">${stage ? '<button type="button" class="stage-toggle" data-stage>画像を3Dで見る</button>' : ''}</figure>`
 }

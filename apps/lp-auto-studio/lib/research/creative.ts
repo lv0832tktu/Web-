@@ -82,9 +82,11 @@ export function applyCreative(project: Project, creative: Creative): Project {
     }
     return section
   })
-  // Preserve existing content and anchors, placing unplanned blocks before the final footer.
+  // Preserve unplanned content and anchors before the closing action.
   const end = arranged.at(-1)?.type === 'Footer' ? arranged.pop() : undefined
-  const sections: import('../contracts').Section[] = [...arranged, ...pool, ...(end ? [end] : [])]
+  const closingAction = arranged.findLastIndex(section => section.type === 'CTA')
+  arranged.splice(closingAction < 0 ? arranged.length : closingAction, 0, ...pool)
+  const sections = end ? [...arranged, end] : arranged
   if (sections.length > 100) return project
   return {
     ...project, order: sections.map(section => section.id),

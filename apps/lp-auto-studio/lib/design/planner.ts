@@ -68,13 +68,15 @@ function safePalette(colors: number[], seed: number, layout: ProposalLayout, bri
   const [h, s, l] = colors
   const cold = /寒色|冷色|クールトーン/.test(brief)
   const warm = /暖色|ウォームトーン|暖かい色/.test(brief)
-  const hue = (cold ? 214 : warm ? 32 : h) + ((seed >>> 8) % 29 - 14) + [0, 18, -16, 31, -29][i]
+  const green = /オリーブ色|緑系|グリーン系/.test(brief)
+  const hue = (green ? 105 : cold ? 214 : warm ? 32 : h) + ((seed >>> 8) % 29 - 14) + [0, 18, -16, 31, -29][i]
   const dark = layout === 'frame' && /暗色|ダーク|黒|夜|シネマ/.test(brief)
   const background = dark ? hsl(hue, 13, 10) : hsl(hue, s, l)
   const surface = dark ? hsl(hue + 8, 14, 15) : hsl(hue + 8, s + 4, l - 5)
   const text = dark ? '#f4f1eb' : '#202123'
   const primary = hsl(hue, s + 10, dark ? 69 : 33)
-  const accent = hsl(hue + [40, 16, 29, -24, 50][i], s + 25, dark ? 71 : 39)
+  const accentOffset = green ? -12 : warm ? -8 : [40, 16, 29, -24, 50][i]
+  const accent = hsl(hue + accentOffset, s + 25, dark ? 71 : 39)
   return { background, surface, text, primary, accent, onPrimary: readableOn(primary), onAccent: readableOn(accent) }
 }
 
@@ -237,7 +239,7 @@ export function designProposals(project: Project, sector = inferSector(project))
       rationale: [
         `ブランド適合: ${profile.appeal}。同業種・近接用途のレシピ候補 ${evidence.sampleSize} 件。`,
         `独自性: ${approach.principle} 背景とアクセントは商品名と案件文から再構成。`,
-        `視認性: ${vertical ? '縦組みは見出しのみに限定し、狭幅で横組みに戻す。' : '本文は横組み。背景と文字のコントラストを計算。'}`,
+        `視認性: ${vertical ? '短い見出しは縦組み、本文とボタンは横組み。狭幅では左右に分けて配置する。' : '本文は横組み。背景と文字のコントラストを計算。'}`,
         `訴求力: ${hasAction ? '既存の行動先へ商品情報をつなぐ。' : '公開前に購入先・予約先・問い合わせ先を確認する。'}`,
         ...(canUseLandscape ? ['使用候補または参照に横長画像。構図の適性に反映。'] : []),
         ...(observedConversion ? ['参考ページの導線要素を、既存の行動先と情報順序の検討に反映。'] : []),

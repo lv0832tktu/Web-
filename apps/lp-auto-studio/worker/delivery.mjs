@@ -176,7 +176,12 @@ try {
           const images = [...document.images].map(image => {
             const rect = image.getBoundingClientRect()
             const style = getComputedStyle(image)
-            return { width: image.naturalWidth, height: image.naturalHeight, box: rect.width, boxHeight: rect.height,
+            // With srcset the browser reports density-corrected CSS dimensions.
+            const selected = image.currentSrc.match(/\/assets\/[\da-f-]+-(\d+)w\.webp$/i)
+            const ratio = image.naturalWidth / image.naturalHeight
+            const width = image.naturalWidth && (selected ? Number(selected[1]) : image.naturalWidth)
+            return { width, height: width ? width / ratio : 0, box: rect.width, boxHeight: rect.height,
+              renderedWidth: style.objectFit === 'contain' && width ? Math.min(rect.width, rect.height * ratio) : rect.width,
               fit: style.objectFit, alt: image.getAttribute('alt'), section: image.closest('[data-block]')?.id }
           })
           const clipped = [...document.querySelectorAll('[data-block] h1,[data-block] h2,[data-block] h3,[data-block] p,[data-block] a')]
@@ -206,7 +211,7 @@ try {
         }
         for (const image of data.images) {
           if (!image.width || !image.height) add('missing-image', 'error', '画像が表示されていません。', image.section)
-          else if (image.box > image.width * 1.12) add('image-resolution', 'warning', '画像の実寸が表示幅に対して小さく、拡大表示されています。', image.section)
+          else if (image.renderedWidth > image.width * 1.12) add('image-resolution', 'warning', '画像の実寸が表示幅に対して小さく、拡大表示されています。', image.section)
           if (!image.alt?.trim()) add('image-alt', 'error', '画像の代替テキストがありません。', image.section)
           if (image.fit === 'cover' && image.height && image.boxHeight) {
             const factor = (image.box / image.boxHeight) / (image.width / image.height)
