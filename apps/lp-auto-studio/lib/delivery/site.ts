@@ -56,6 +56,7 @@ export function buildSiteFiles(project: Project, supplied: SiteFiles, canonicalB
     project: { id: project.id, name: project.name, type: project.type, updatedAt: project.updatedAt },
     pages: pages.map(page => ({ path: page + '.html', canonical: canonical(page) })),
     assets: Object.keys(urls).map(id => ({ ...project.assets[id], path: urls[id], variants: responsive?.[id] })),
+    design: project.design,
     productFacts: (project.research?.facts ?? []).filter(fact => fact.status !== 'needs-confirmation' && fact.field !== 'image'),
     sources: project.order.map(id => project.sections[id]).filter(canRender).flatMap(section =>
       section.sources.map(url => ({ sectionId: section.id, url }))),

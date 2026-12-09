@@ -66,7 +66,8 @@ function media(section: Section, project: Project, urls: Record<string, string>,
   const loading = section.type === 'Hero' ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"'
   const variants = responsive?.[asset.id]
   const srcset = variants?.length ? ` srcset="${variants.map(item => `${escapeHtml(item.path)} ${item.width}w`).join(', ')}" sizes="${section.variant === 'split' || section.variant === 'reverse' ? '(max-width: 640px) 90vw, (max-width: 1200px) 45vw, 600px' : '(max-width: 820px) 90vw, 900px'}"` : ''
-  return `<figure class="media"><img${srcset} src="${escapeHtml(url)}" alt="${escapeHtml(section.alt)}" width="${asset.width}" height="${asset.height}" ${loading} style="object-fit:${section.fit};object-position:${section.focalX}% ${section.focalY}%">${stage ? '<button type="button" class="stage-toggle" data-stage>画像を3Dで見る</button>' : ''}</figure>`
+  const orientation = asset.width / asset.height < .88 ? 'portrait' : asset.width / asset.height > 1.18 ? 'landscape' : 'square'
+  return `<figure class="media"><img data-orientation="${orientation}"${srcset} src="${escapeHtml(url)}" alt="${escapeHtml(section.alt)}" width="${asset.width}" height="${asset.height}" ${loading} style="object-fit:${section.fit};object-position:${section.focalX}% ${section.focalY}%">${stage ? '<button type="button" class="stage-toggle" data-stage>画像を3Dで見る</button>' : ''}</figure>`
 }
 
 function renderBlock(section: Section, project: Project, urls: Record<string, string>, headingTag: 'h1' | 'h2', editing: boolean, landmark: boolean, responsive?: ResponsiveImages) {
@@ -75,10 +76,13 @@ function renderBlock(section: Section, project: Project, urls: Record<string, st
   const declarations = [
     section.headlineScale && `--head-scale:${section.headlineScale / 100}`,
     section.bodySize && `--body-size:${section.bodySize}px`,
-    section.customBackground && `background-color:${section.customBackground}`,
+    section.customBackground && `background-color:${section.customBackground};--inset-bg:${section.customBackground}`,
     section.customText && `color:${section.customText}`,
   ].filter(Boolean)
   const identity = `id="${section.id}" data-block="${section.type}"${marker}${declarations.length ? ` style="${declarations.join(';')}"` : ''}`
+  const art = section.art
+  const styleAttributes = art ? ` data-layout="${art.layout}" data-align="${art.align}" data-image-style="${art.imageTreatment}"` : ''
+  const writing = art?.writing === 'vertical' && section.heading.length <= 32 ? ' data-vertical' : ''
   const visual = media(section, project, urls, responsive, !!section.stage && !editing && !['Header', 'Footer', 'Video'].includes(section.type))
   if (section.type === 'Header' || section.type === 'Footer') {
     const tag = landmark ? section.type.toLowerCase() : 'div'
@@ -88,9 +92,9 @@ function renderBlock(section: Section, project: Project, urls: Record<string, st
   const layout = visual ? section.variant : 'center'
   const heading = section.heading ? escapeHtml(section.heading) : editing ? library[section.type].label : ''
   const sources = section.sources.filter(url => /^https:\/\//i.test(url))
-  return `<section ${identity} data-motion="${editing ? 'none' : section.motion ?? 'none'}" class="block ${section.type.toLowerCase()} ${layout} tone-${section.tone} space-${section.spacing}"><div class="inner"><div class="copy">
+  return `<section ${identity} ${styleAttributes} data-motion="${editing ? 'none' : section.motion ?? 'none'}" class="block ${section.type.toLowerCase()} ${layout} tone-${section.tone} space-${section.spacing}"><div class="inner"><div class="copy">
     ${section.eyebrow ? `<p class="eyebrow"${edit('eyebrow')}>${escapeHtml(section.eyebrow)}</p>` : ''}
-    ${heading ? `<${headingTag}${edit('heading')}${!section.heading ? ' data-placeholder' : ''}>${heading}</${headingTag}>` : ''}
+    ${heading ? `<${headingTag}${writing}${edit('heading')}${!section.heading ? ' data-placeholder' : ''}>${heading}</${headingTag}>` : ''}
     ${section.body ? `<p${edit('body')}>${escapeHtml(section.body)}</p>` : ''}
     ${section.cta && href ? `<a class="cta-link" href="${href}">${escapeHtml(section.cta)}</a>` : ''}
     </div>${visual}</div>${entries(section)}
@@ -120,5 +124,5 @@ export function renderPage(project: Project, urls: Record<string, string>, optio
   const script = options.script ? '<script type="module" src="scripts/site.js"></script>' : ''
   return `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <title>${title}</title><meta name="description" content="${description}"><meta property="og:title" content="${title}"><meta property="og:description" content="${description}"><meta property="og:type" content="website">
-    <style>${tokens}</style>${style}${canonical}${script}</head><body><a class="skip-link" href="#main-content">本文へ移動</a>${blocks}</body></html>`
+    <style>${tokens}</style>${style}${canonical}${script}</head><body${project.design ? ` data-direction="${project.design.style.layout}" data-rhythm="${project.design.style.rhythm}" data-type-pair="${project.design.style.typography}"` : ''}><a class="skip-link" href="#main-content">本文へ移動</a>${blocks}</body></html>`
 }

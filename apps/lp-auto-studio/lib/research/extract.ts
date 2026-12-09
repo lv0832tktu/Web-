@@ -1,4 +1,5 @@
 import { load } from 'cheerio'
+import { observeWebsite } from '../design/observations'
 import { publicUrl, type Fact, type ReferenceAnalysis } from './schema'
 
 type ObjectValue = Record<string, unknown>
@@ -99,6 +100,7 @@ export function extractPage(html: string, url: string, css = '') {
   const analysis: ReferenceAnalysis = {
     url, retrievedAt, blocks, palette, typography, spacing, media,
     ctas: $('button,a[role="button"],a[class*="cta"],a[class*="button"]').length,
+    design: observeWebsite($, css, blocks),
   }
   return { facts, analysis }
 }

@@ -6,6 +6,8 @@ import { Check, ChevronDown, Clock3, Download, FolderOpen, Layers3, Monitor, Plu
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { projectSchema, sectionTypes, type Asset, type Project, type Section, type SectionType } from '../lib/contracts'
 import { composeSection, pageLabels, sectionsForPage, type SitePage } from '../lib/composition'
+import { designDocument } from '../lib/design/apply'
+import { observeReferencePhoto } from '../lib/design/photo'
 import { useEditor } from '../lib/editor-store'
 import { inspectImage, referenceBrightness } from '../lib/images'
 import { library, newProject, newSection } from '../lib/library'
@@ -15,10 +17,11 @@ import { Inspector } from './Inspector'
 import { Outline } from './Outline'
 import { ResearchPanel } from './ResearchPanel'
 
+const DesignPanel = dynamic(() => import('./DesignPanel').then(module => module.DesignPanel))
 const DeliveryPanel = dynamic(() => import('./DeliveryPanel').then(module => module.DeliveryPanel))
 const GenerationPanel = dynamic(() => import('./GenerationPanel').then(module => module.GenerationPanel))
 
-type DialogType = 'projects' | 'new' | 'library' | 'history' | 'research' | 'generation' | 'delivery'
+type DialogType = 'projects' | 'new' | 'library' | 'history' | 'research' | 'generation' | 'delivery' | 'design'
 const lastProjectKey = 'lp-auto-studio-active'
 
 function Dialog({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
@@ -125,6 +128,11 @@ export function Studio() {
       return
     }
     setError('')
+    const approval = result.data.design?.approval
+    if (approval && current.design?.approval?.fingerprint === approval.fingerprint &&
+        designDocument(result.data) !== designDocument(current)) {
+      delete result.data.design?.approval
+    }
     change(() => result.data)
   }
 
@@ -158,11 +166,15 @@ export function Studio() {
   async function addResearchAsset(file: File, purpose: Asset['purpose'], license: string) {
     const currentId = useEditor.getState().project?.id
     const { asset, thumbnail } = await inspectImage(file, license)
-    const brightness = purpose === 'reference' ? await referenceBrightness(thumbnail ?? file) : 127
+    const analysis = purpose === 'reference' ? await Promise.all([
+      referenceBrightness(thumbnail ?? file), observeReferencePhoto(thumbnail ?? file),
+    ]) : undefined
+    const brightness = analysis?.[0] ?? 127
+    const design = analysis?.[1]
     await saveImage(asset.id, file.slice(0, file.size, asset.mime), thumbnail)
     if (useEditor.getState().project?.id !== currentId) throw new Error('適用先のプロジェクトが変わりました。')
     updateProject(current => ({ ...current, assets: { ...current.assets, [asset.id]: { ...asset, purpose } } }))
-    return { id: asset.id, width: asset.width, height: asset.height, brightness }
+    return { id: asset.id, width: asset.width, height: asset.height, brightness, design }
   }
 
   async function retainCutout(file: File) {
@@ -278,7 +290,7 @@ export function Studio() {
     if (section?.type !== 'Header' && section?.type !== 'Footer') setPage(section?.page ?? 'index')
     select(id)
   }
-  const dialogTitle = { projects: 'プロジェクトを開く', new: 'プロジェクトを作成', library: 'セクションライブラリ', history: '保存履歴', research: 'リサーチと企画', generation: 'セクションの画像生成', delivery: '納品と品質検査' }
+  const dialogTitle = { projects: 'プロジェクトを開く', new: 'プロジェクトを作成', library: 'セクションライブラリ', history: '保存履歴', research: 'リサーチと企画', generation: 'セクションの画像生成', delivery: '納品と品質検査', design: 'デザイン設計とレビュー' }
   return <div className="studio">
     <header className="topbar">
       <div className="brand"><span className="brand-icon"><Layers3 size={21} /></span><h1>LP Auto Studio</h1></div>
@@ -289,6 +301,7 @@ export function Studio() {
         <button className="icon" aria-label="新規プロジェクト" onClick={() => setDialog('new')} disabled={!project}><Plus size={20} /></button>
         <button className="button research-open" onClick={() => setDialog('research')} disabled={!project}>リサーチと企画</button>
 
+        <button className="button design-open" onClick={() => setDialog('design')} disabled={!project}>デザイン設計</button>
         <button className="button delivery-open" onClick={() => setDialog('delivery')} disabled={!project}>納品・品質検査</button>
       </div>
       <div className="top-actions">
@@ -348,6 +361,7 @@ export function Studio() {
           <span>{library[type].label}</span><small>{library[type].group}</small><Plus size={16} />
         </button>)}
       </div>}
+      {dialog === 'design' && project && <DesignPanel project={project} update={updateProject} />}
       {dialog === 'delivery' && project && <DeliveryPanel project={project} update={updateProject} locate={id => { selectSection(id); setDialog(null) }} />}
       {dialog === 'generation' && project && currentSection && <GenerationPanel project={project} section={currentSection} apply={applyGenerated} retainCutout={retainCutout} />}
       {dialog === 'research' && project && <ResearchPanel project={project} update={updateProject} addAsset={addResearchAsset} generate={id => { selectSection(id); setDialog('generation') }} />}

@@ -101,7 +101,12 @@ export function GenerationPanel({ project, section, apply, retainCutout }: {
   const [busy, setBusy] = useState(false)
   const imageUrl = useImageUrl(image)
   const backgroundUrl = useImageUrl(background)
-  const creative = project.research?.creative
+  const brief = project.research?.creative
+  const creative = brief && project.design ? {
+    ...brief,
+    artDirection: (`採用デザイン「${project.design.name}」。${brief.artDirection}`).slice(0, 1000),
+    palette: [project.theme.background, project.theme.surface, project.theme.accent],
+  } : brief
   const configured = capabilities?.providers.find(item => item.id === provider)
   const fileChange = (event: ChangeEvent<HTMLInputElement>) => event.currentTarget.files?.[0] ?? null
 

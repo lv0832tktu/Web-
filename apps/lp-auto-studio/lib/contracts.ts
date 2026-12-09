@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { blockArtSchema, designSelectionSchema } from './design/style'
 import { generationAsset } from './generation/schema'
 import { researchSchema } from './research/schema'
 
@@ -43,6 +44,7 @@ export const sectionSchema = z.object({
   body: z.string().max(4000),
   variant: z.enum(['center', 'split', 'reverse', 'feature']),
   page: pageSlug.optional(),
+  art: blockArtSchema.optional(),
   headlineScale: z.number().int().min(80).max(145).optional(),
   bodySize: z.number().int().min(14).max(22).optional(),
   customBackground: color.optional(),
@@ -84,6 +86,7 @@ export const projectSchema = z.object({
     typography: z.enum(['serif', 'sans']),
   }),
   research: researchSchema.optional(),
+  design: designSelectionSchema.optional(),
   splitBrandPages: z.boolean().optional(),
   assets: z.record(z.uuid(), assetSchema),
   order: z.array(z.uuid()).max(100),

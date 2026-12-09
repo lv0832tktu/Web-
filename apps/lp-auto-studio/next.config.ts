@@ -9,6 +9,7 @@ const config: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ['playwright', 'playwright-core', 'axe-core', 'sharp'],
   outputFileTracingIncludes: {
+    '/api/design-review': ['./worker/design-review.mjs'],
     '/api/delivery': ['./worker/delivery.mjs', './node_modules/gsap/dist/gsap.min.js',
       './node_modules/three/build/three*.js', './node_modules/three/LICENSE', './node_modules/axe-core/axe.min.js'],
   },

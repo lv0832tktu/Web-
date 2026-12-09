@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { designObservationsSchema } from '../design/observation-schema'
 
 export const publicUrl = z.url({ protocol: /^https?$/ }).max(2048)
 export const researchRequest = z.object({
@@ -24,6 +25,7 @@ export const referenceSchema = z.object({
   spacing: z.array(z.string().max(70)).max(10),
   media: z.object({ images: z.number().int(), videos: z.number().int(), landscape: z.number().int(), portrait: z.number().int(), square: z.number().int() }),
   ctas: z.number().int(),
+  design: designObservationsSchema.optional(),
 })
 export const directions = ['editorial', 'botanical', 'precision', 'commerce'] as const
 export const creativeSchema = z.object({
@@ -48,6 +50,7 @@ export const researchSchema = z.object({
   referenceImages: z.array(z.object({
     id: z.uuid(), width: z.number().int().positive(), height: z.number().int().positive(),
     brightness: z.number().min(0).max(255),
+    design: designObservationsSchema.optional(),
   })).max(6).optional(),
   facts: z.array(factSchema).max(40),
   references: z.array(referenceSchema).max(3),

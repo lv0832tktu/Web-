@@ -139,7 +139,11 @@ export function composeSection(project: Project, section: Section, refresh = fal
 
 export function buildComposition(project: Project, creative: Creative, splitPages: boolean): Project {
   if (!creative.approvedAt) return project
-  const base = applyCreative(project, creative)
+  const planned = applyCreative(project, creative)
+  const base = project.design ? {
+    ...planned, theme: project.theme,
+    sections: Object.fromEntries(planned.order.map(id => [id, project.sections[id] ?? planned.sections[id]])),
+  } : planned
   const facts = publishedFacts(project)
   const content: Partial<Record<Fact['field'], SectionType>> = {
     description: 'ProductDetails', ingredients: 'IngredientFeature', features: 'Benefits',

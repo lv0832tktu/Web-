@@ -21,7 +21,7 @@ export function reserveDelivery() {
   return () => { activeSlot.studioDeliveryBusy = false }
 }
 
-function safeChildEnvironment() {
+export function safeChildEnvironment() {
   const keys = ['PATH', 'SYSTEMROOT', 'WINDIR', 'USERPROFILE', 'LOCALAPPDATA', 'HOME', 'TMPDIR', 'TEMP',
     'TMP', 'LD_LIBRARY_PATH', 'XDG_RUNTIME_DIR', 'LANG', 'PLAYWRIGHT_BROWSERS_PATH', 'STUDIO_CHROMIUM']
   return { NODE_ENV: 'production', ...Object.fromEntries(keys.flatMap(key => process.env[key] ? [[key, process.env[key]]] : [])) } as NodeJS.ProcessEnv

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { z } from 'zod'
+import { designAspectLabels, type DesignObservation } from '../lib/design/observation-schema'
 import { sectionTypes, type Asset, type Project } from '../lib/contracts'
 import { library } from '../lib/library'
 import { buildComposition, imageTasks } from '../lib/composition'
@@ -15,6 +16,13 @@ const responseSchema = z.object({
 const labels: Record<Fact['field'], string> = { name: '商品名', description: '説明', price: '価格', features: '素材・特長', claim: '訴求・根拠要確認', image: '画像候補', ingredients: '原材料・成分', usage: '使い方', faq: 'FAQ', brand: 'ブランド説明', purchase: '購入先 URL' }
 const stateLabel = { 'needs-confirmation': '要確認', verified: '確認済み', 'user-provided': '手入力' }
 const directionLabel = { editorial: 'エディトリアル', botanical: 'ボタニカル', precision: '機能・精密', commerce: 'コマース' }
+
+function Observations({ rows }: { rows: DesignObservation[] }) {
+  const labels = { observed: '観測', inferred: '推定', unverified: '未確認' } as const
+  return <dl className="design-workflow">{rows.map(row => <div key={row.aspect}>
+    <dt>{designAspectLabels[row.aspect]} <small>{labels[row.status]}</small></dt><dd>{row.detail}</dd>
+  </div>)}</dl>
+}
 
 export function ResearchPanel({ project, update, addAsset, generate }: {
   project: Project
@@ -129,7 +137,10 @@ export function ResearchPanel({ project, update, addAsset, generate }: {
       <label className="field"><span>制作素材をアップロード</span><input type="file" accept="image/jpeg,image/png,image/webp,image/avif"
         disabled={!assetLicense.trim() || (assetPurpose === 'reference' && (research.referenceImages?.length ?? 0) >= 6)}
         onChange={e => { const file = e.target.files?.[0]; if (file) void attach(file); e.target.value = '' }} /></label>
-      {(research.referenceImages ?? []).map(image => <p className="hint" key={image.id}>参考画像 · {image.width} × {image.height} · 平均明度 {image.brightness}</p>)}
+      {(research.referenceImages ?? []).map(image => <details className="settings" key={image.id}>
+        <summary>参考画像 · {image.width} × {image.height} · 平均明度 {image.brightness}</summary>
+        {image.design?.length ? <Observations rows={image.design} /> : <p className="hint">詳細な観測結果を追加するには画像を再取り込みしてください。</p>}
+      </details>)}
       {Object.values(project.assets).filter(asset => asset.purpose && asset.purpose !== 'reference')
         .map(asset => <p className="hint" key={asset.id}>{asset.name} · {asset.purpose === 'product' ? '商品写真' : library[asset.purpose as keyof typeof library].label}</p>)}
     </fieldset>
@@ -184,6 +195,7 @@ export function ResearchPanel({ project, update, addAsset, generate }: {
           <dt>素材</dt><dd>画像 {reference.media.images} 件（横 {reference.media.landscape}／縦 {reference.media.portrait}／正方形 {reference.media.square}） · 動画 {reference.media.videos} 件</dd>
           <dt>ボタン候補</dt><dd>{reference.ctas} 件</dd>
         </dl>
+        {reference.design?.length ? <Observations rows={reference.design} /> : null}
       </details>)}
     </section>}
     <section>

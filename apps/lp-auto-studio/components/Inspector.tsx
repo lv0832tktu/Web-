@@ -134,6 +134,28 @@ export function Inspector({ section, project, update, updateProject, upload, act
           <Field label="レイアウト"><select value={section.variant} onChange={event => update({ variant: event.target.value as Section['variant'] })}>
             <option value="center">中央</option><option value="split">テキスト左・画像右</option><option value="reverse">画像左・テキスト右</option><option value="feature">ワイド写真</option>
           </select></Field>
+          {project.design && !navigation && <div className="style-section">
+            <Field label="デザインレイアウト"><select value={section.art?.layout ?? ''} onChange={event => {
+              const layout = event.target.value as NonNullable<Section['art']>['layout'] | ''
+              update({ art: layout ? { ...section.art, layout, align: section.art?.align ?? 'right', writing: section.art?.writing ?? 'horizontal',
+                imageTreatment: section.art?.imageTreatment ?? 'inset' } : undefined })
+            }}>
+              <option value="">標準レイアウト</option><option value="spread">非対称の見開き</option>
+              <option value="column">コラム</option><option value="frame">大判の写真面</option><option value="inset">写真との重なり</option>
+              <option value="rail">情報の整列</option>
+            </select></Field>
+            {section.art && <>
+              <Field label="見出しの組み方向"><select value={section.art.writing} onChange={event => section.art && update({ art: {
+                ...section.art, writing: event.target.value as NonNullable<Section['art']>['writing'],
+              } })}><option value="horizontal">横組み</option><option value="vertical">縦組み（短い見出し）</option></select></Field>
+              <Field label="写真の配置"><select value={section.art.align} onChange={event => section.art && update({ art: {
+                ...section.art, align: event.target.value as NonNullable<Section['art']>['align'],
+              } })}><option value="left">左</option><option value="right">右</option><option value="full">全面</option></select></Field>
+              <Field label="写真の見せ方"><select value={section.art.imageTreatment} onChange={event => section.art && update({ art: {
+                ...section.art, imageTreatment: event.target.value as NonNullable<Section['art']>['imageTreatment'],
+              } })}><option value="full">大判</option><option value="inset">余白のある写真</option><option value="border">罫線の額装</option></select></Field>
+            </>}
+          </div>}
           <Field label="背景"><select value={section.tone} onChange={event => update({ tone: event.target.value as Section['tone'] })}>
             <option value="base">ベース</option><option value="surface">サーフェス</option><option value="primary">ブランド</option>
           </select></Field>
