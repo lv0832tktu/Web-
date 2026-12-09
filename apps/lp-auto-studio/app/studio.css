@@ -203,3 +203,11 @@ dialog:has(.design-workbench){max-width:min(1060px,calc(100vw - 32px))}
 .design-vision{border-top:1px solid var(--c-line);margin-top:16px;padding-top:12px}
 @media(max-width:800px){.design-comparison{grid-template-columns:1fr}}
 @media(max-width:620px){.project-nav .design-open{padding-inline:6px;flex:none;font-size:12px}.design-reviewed figure{flex-basis:100%}}
+.creative-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.creative-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.creative-options .button[aria-pressed=true]{background:var(--c-selected);color:var(--c-primary)}
+.creative-preview{width:100%;display:block;aspect-ratio:3/2;object-fit:contain;background:var(--c-selected)}
+.creative-outline{position:relative;display:table;max-width:100%;margin:8px auto}
+.creative-outline img{display:block;max-width:100%;max-height:260px;cursor:crosshair}
+.creative-outline span{width:10px;height:10px;background:#fff;border:2px solid #205344;border-radius:50%;position:absolute;transform:translate(-50%,-50%);pointer-events:none}
+@media(max-width:520px){.creative-fields{grid-template-columns:1fr}.creative-options{grid-template-columns:1fr}}

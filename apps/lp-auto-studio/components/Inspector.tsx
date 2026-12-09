@@ -21,10 +21,11 @@ function TextField({ label, value, commit, max, multiline = false }: {
   return <Field label={label}>{multiline ? <textarea rows={3} {...common} /> : <input {...common} />}</Field>
 }
 
-export function Inspector({ section, project, update, updateProject, upload, action, generate, regenerate }: {
+export function Inspector({ section, project, update, updateProject, upload, action, generate, regenerate, editImage }: {
   section: Section | undefined; project: Project; update: (changes: Partial<Section>) => void
   updateProject: (update: (project: Project) => Project) => void
   upload: (id: string, file: File, license: string) => Promise<void>
+  editImage: () => void
   generate: () => void
   regenerate: () => void
   action: (action: 'up' | 'down' | 'duplicate' | 'hide' | 'delete') => void
@@ -64,6 +65,7 @@ export function Inspector({ section, project, update, updateProject, upload, act
         {!navigation && <button className="button" disabled={!project.research?.creative?.approvedAt} onClick={regenerate}>このセクションの原稿を再構成</button>}
         {library[section.type].image && <details open={!!asset} className="settings">
           <summary>画像</summary>
+          <button className="button" onClick={editImage}>画像編集・合成</button>
           <button className="button" onClick={generate}>このセクションの画像を生成</button>
           {asset && <>
             <p className="asset-name">{asset.name} · {asset.width} × {asset.height}</p>

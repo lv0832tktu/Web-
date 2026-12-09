@@ -2,7 +2,7 @@ import type { GenerationPlan, Provider } from './schema'
 
 type ProviderConfig = { id: Provider; model: string; key: string; cost: number; editing: boolean }
 type Hooks = { submitted: (id: string) => Promise<void>; cancelled: () => Promise<boolean> }
-type Inputs = { input?: Buffer; mask?: Buffer }
+type Inputs = { input?: Buffer; mask?: Buffer; guide?: Buffer }
 export class Cancelled extends Error {}
 
 export function providerConfigs(): ProviderConfig[] {
@@ -31,16 +31,18 @@ async function openai(config: ProviderConfig, plan: GenerationPlan, prompt: stri
   const common = { model: config.model, prompt, size: plan.size, quality: 'high', n: 1, output_format: 'png' }
   const headers = new Headers({ Authorization: `Bearer ${config.key}` })
   let body: FormData | string
-  if (plan.operation === 'edit' && inputs.input && inputs.mask) {
+  const input = inputs.input ?? inputs.guide
+  const editing = !!input
+  if (input) {
     body = new FormData()
     Object.entries(common).forEach(([key, value]) => (body as FormData).append(key, String(value)))
-    body.append('image', new Blob([Uint8Array.from(inputs.input)], { type: 'image/png' }), 'background.png')
-    body.append('mask', new Blob([Uint8Array.from(inputs.mask)], { type: 'image/png' }), 'mask.png')
+    body.append('image', new Blob([Uint8Array.from(input)], { type: 'image/png' }), 'background.png')
+    if (inputs.mask) body.append('mask', new Blob([Uint8Array.from(inputs.mask)], { type: 'image/png' }), 'mask.png')
   } else {
     headers.set('Content-Type', 'application/json')
     body = JSON.stringify(common)
   }
-  const result = await responseJSON(await fetch(`https://api.openai.com/v1/images/${plan.operation === 'edit' ? 'edits' : 'generations'}`, {
+  const result = await responseJSON(await fetch(`https://api.openai.com/v1/images/${editing ? 'edits' : 'generations'}`, {
     method: 'POST', headers, body, redirect: 'error', signal: AbortSignal.timeout(150_000),
   }))
   const base64 = result.data?.[0]?.b64_json
@@ -112,6 +114,7 @@ async function replicate(config: ProviderConfig, plan: GenerationPlan, prompt: s
 
 export async function runProvider(config: ProviderConfig, plan: GenerationPlan, prompt: string, inputs: Inputs, hooks: Hooks) {
   if (await hooks.cancelled()) throw new Cancelled()
-  if (plan.operation === 'edit' && (!config.editing || !inputs.input || !inputs.mask)) throw new Error('editing unsupported')
+  if (['edit', 'outpaint'].includes(plan.operation) && (!config.editing || !inputs.input || !inputs.mask)) throw new Error('editing unsupported')
+  if (plan.referenceGuide && (!config.editing || !inputs.guide || inputs.input)) throw new Error('image reference unsupported')
   return config.id === 'openai' ? openai(config, plan, prompt, inputs) : replicate(config, plan, prompt, hooks)
 }

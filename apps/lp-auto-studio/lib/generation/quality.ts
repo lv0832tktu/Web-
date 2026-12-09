@@ -82,7 +82,7 @@ export async function renderImage(background: Buffer, plan: GenerationPlan, prod
   const warnings: string[] = []
   if (meta.width! < width * .75 || meta.height! < height * .75) warnings.push('元の背景解像度が指定サイズを下回っています。')
   if (Math.abs((meta.width! / meta.height!) / (width / height) - 1) > .08) warnings.push('元の背景の縦横比が異なるため中央をトリミングしました。')
-  const normalized = await source.rotate().resize(width, height, { fit: 'cover' }).webp({ quality: 94, lossless: plan.operation === 'edit' }).toBuffer()
+  const normalized = await source.rotate().resize(width, height, { fit: 'cover' }).webp({ quality: 94, lossless: plan.operation === 'edit' || plan.operation === 'outpaint' }).toBuffer()
   if (await colorDeviation(normalized, plan.creative.palette) > .65) {
     warnings.push('背景の色が企画パレットから大きく離れています。次の案では背景色と照明の色温度を揃えてください。')
   }
@@ -110,4 +110,23 @@ export async function renderImage(background: Buffer, plan: GenerationPlan, prod
     sha256: createHash('sha256').update(output).digest('hex'), productComposite: !!product,
   }
   return { output, background: normalized, report }
+}
+
+export async function prepareOutpaint(input: Buffer, size: GenerationPlan['size']) {
+  const [width, height] = size.split('x').map(Number)
+  const inset = await (await verifiedRaster(input)).rotate().flatten({ background: '#fff' })
+    .resize(Math.round(width * .7), Math.round(height * .7), { fit: 'inside', withoutEnlargement: true })
+    .png().toBuffer({ resolveWithObject: true })
+  const left = Math.floor((width - inset.info.width) / 2)
+  const top = Math.floor((height - inset.info.height) / 2)
+  const maskCenter = await sharp({
+    create: { width: inset.info.width, height: inset.info.height, channels: 4, background: { r: 255, g: 255, b: 255, alpha: 1 } },
+  }).png().toBuffer()
+  const [image, mask] = await Promise.all([
+    sharp({ create: { width, height, channels: 3, background: '#d9d9d9' } })
+      .composite([{ input: inset.data, left, top }]).png().toBuffer(),
+    sharp({ create: { width, height, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+      .composite([{ input: maskCenter, left, top }]).png().toBuffer(),
+  ])
+  return { input: image, mask }
 }

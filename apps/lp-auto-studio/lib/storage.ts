@@ -101,3 +101,24 @@ export async function readImage(id: string, preview = false): Promise<Blob | und
   const [file, thumbnail] = await Promise.all([original, result<Blob | undefined>(images.get(id + ':thumbnail'))])
   return thumbnail ?? file
 }
+
+type CreativeLayers = {
+  edit: import('./creative-image/schema').CreativeEdit
+  product: Blob | null
+  background: Blob | null
+  reference: Blob | null
+}
+const layersKey = (projectId: string, sectionId: string) => `creative:${projectId}:${sectionId}`
+
+export async function saveCreativeLayers(projectId: string, sectionId: string, layers: CreativeLayers) {
+  const db = await database()
+  const transaction = db.transaction('images', 'readwrite')
+  const finished = commit(transaction)
+  transaction.objectStore('images').put(layers, layersKey(projectId, sectionId))
+  await finished
+}
+
+export async function readCreativeLayers(projectId: string, sectionId: string): Promise<CreativeLayers | undefined> {
+  const db = await database()
+  return result(db.transaction('images').objectStore('images').get(layersKey(projectId, sectionId)))
+}

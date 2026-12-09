@@ -9,18 +9,20 @@ import { readImage } from '../lib/storage'
 
 const capabilitySchema = z.object({
   enabled: z.boolean(),
-  providers: z.array(z.object({ id: generationPlan.shape.provider, model: z.string(), edit: z.boolean(), cost: z.number() })),
+  providers: z.array(z.object({ id: generationPlan.shape.provider, model: z.string(), edit: z.boolean(), reference: z.boolean().optional(), outpaint: z.boolean().optional(), cost: z.number() })),
 })
 type Capabilities = z.infer<typeof capabilitySchema>
 type Box = { x: number; y: number; width: number; height: number }
 const rolesLabel: Record<GenerationPlan['role'], string> = {
-  hero: 'ヒーロー', 'still-life': '商品スチル', ingredient: '素材マクロ', texture: 'テクスチャ',
+  hero: 'ヒーロー', 'still-life': '商品広告写真', ingredient: '素材マクロ', texture: 'テクスチャ',
   lifestyle: '利用シーン', portrait: 'ポートレート', background: '背景', illustration: 'イラスト',
+  'luxury-background': '高級感のある背景', liquid: '液体・水滴・透明感', usage: '商品使用シーン',
+  scientific: '科学・素材の説明図（文字なし）', decorative: '装飾グラフィック',
 }
 const sectionRoles: Partial<Record<Section['type'], GenerationPlan['role']>> = {
   Hero: 'hero', IngredientFeature: 'ingredient', IngredientGrid: 'ingredient',
   EditorialImageText: 'still-life', Lifestyle: 'lifestyle', CampaignBanner: 'background',
-  BrandStory: 'lifestyle', HowToUse: 'lifestyle', ProductDetails: 'still-life',
+  BrandStory: 'lifestyle', HowToUse: 'usage', ProductDetails: 'still-life',
 }
 const statuses = { quoted: '見積もり', running: '生成中', succeeded: 'レビュー待ち', failed: '失敗', cancelled: 'キャンセル' }
 
@@ -63,8 +65,15 @@ async function makeMask(background: Blob, box: Box) {
   } finally { bitmap.close() }
 }
 
-export function GenerationPanel({ project, section, apply, retainCutout }: {
+function ComparedImage({ image, label }: { image: Blob; label: string }) {
+  const url = useImageUrl(image)
+  return url ? <img className="creative-preview" src={url} alt={label} /> : null
+}
+
+export function GenerationPanel({ project, section, apply, retainCutout, initialRevision = '', editImage }: {
   project: Project; section: Section
+  initialRevision?: string
+  editImage: (image: Blob) => void
   retainCutout: (file: File) => Promise<string>
   apply: (sectionId: string, file: File, details: NonNullable<Asset['generation']>, alt: string, license: string) => Promise<void>
 }) {
@@ -79,7 +88,10 @@ export function GenerationPanel({ project, section, apply, retainCutout }: {
     library[section.type].label,
     section.heading && section.heading !== project.name ? section.heading : '',
   ].filter(Boolean).join(' · ').slice(0, 1000))
-  const [revision, setRevision] = useState('')
+  const [revision, setRevision] = useState(initialRevision.slice(0, 600))
+  const [guide, setGuide] = useState<File | null>(null)
+  const [guideApproved, setGuideApproved] = useState(false)
+  const [comparisons, setComparisons] = useState<{ job: Job; image: Blob }[]>([])
   const [productId, setProductId] = useState('')
   const [productFile, setProductFile] = useState<File | null>(null)
   const [packageRights, setPackageRights] = useState(false)
@@ -166,7 +178,9 @@ export function GenerationPanel({ project, section, apply, retainCutout }: {
   async function requestQuote() {
     const packageImage = !!(productId || productFile)
     if (packageImage && !packageRights) throw new Error('商品画像の利用権限を確認してください。')
-    if (operation === 'edit' && !background) throw new Error('編集する背景画像を選択してください。')
+    if (['edit', 'outpaint'].includes(operation) && !background) throw new Error('編集する背景画像を選択してください。')
+    const referenceGuide = !!guide && !['edit', 'outpaint'].includes(operation)
+    if (referenceGuide && (!configured?.reference || !guideApproved)) throw new Error('参考画像を送信する許諾を確認してください。')
     const source = productFile ? await retainCutout(productFile) : productId || null
     if (productFile && source) {
       setProductId(source)
@@ -175,7 +189,7 @@ export function GenerationPanel({ project, section, apply, retainCutout }: {
     const plan = generationPlan.parse({
       projectId: project.id, sectionId: section.id, provider, operation, size, role,
       project: project.name, subject, revision, creative, package: packageImage,
-      sourceAssetId: source, focal, scale,
+      sourceAssetId: source, referenceGuide, focal, scale,
     })
     const response = await api(token, 'action=quote', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(plan),
@@ -192,9 +206,13 @@ export function GenerationPanel({ project, section, apply, retainCutout }: {
       if (!product) throw new Error('商品画像を読み込めません。')
       form.append('product', product, 'product-cutout.png')
     }
-    if (quote.plan.operation === 'edit' && background) {
+    if (['edit', 'outpaint'].includes(quote.plan.operation) && background) {
       form.append('input', background, 'background.webp')
-      form.append('mask', mask ?? await makeMask(background, box), 'mask.png')
+      if (quote.plan.operation === 'edit') form.append('mask', mask ?? await makeMask(background, box), 'mask.png')
+    }
+    if (quote.plan.referenceGuide && guide) {
+      form.append('guide', guide)
+      if (guideApproved) form.set('referenceApproved', 'yes')
     }
     form.set('approve', 'yes')
     form.set('approvedEstimate', String(quote.estimate))
@@ -213,16 +231,26 @@ export function GenerationPanel({ project, section, apply, retainCutout }: {
     setJobs(list => list.map(entry => entry.id === item.id ? { ...entry, status: 'cancelled' } : entry))
   }
 
-  async function useBackground(item: Job) {
+  async function compare() {
+    const finished = jobs.filter(item => item.status === 'succeeded').slice(0, 3)
+    if (finished.length < 2) return
+    setComparisons(await Promise.all(finished.map(async item => ({
+      job: item, image: await (await api(token, 'image&id=' + item.id)).blob(),
+    }))))
+  }
+
+  async function useBackground(item: Job, operation: 'edit' | 'outpaint' = 'edit') {
     if (!capabilities?.providers.some(candidate => candidate.edit)) throw new Error('部分修正に対応するサービスが設定されていません。')
     const response = await api(token, 'background&id=' + item.id)
     setBackground(await response.blob())
     setMask(null)
+    setGuide(null)
+    setGuideApproved(false)
     setProductId(item.plan.sourceAssetId ?? '')
     setProductFile(null)
     setPackageRights(false)
     setProvider('openai')
-    setOperation('edit')
+    setOperation(operation)
     setSize(item.plan.size)
     setRole(item.plan.role)
     setSubject(item.plan.subject)
@@ -249,7 +277,7 @@ export function GenerationPanel({ project, section, apply, retainCutout }: {
   return <div className="pipeline">
     <p className="hint">{library[section.type].label} · 画像内の文字は生成せず、見出しと本文はエディターで配置します。</p>
     <label className="field"><span>許可された Supabase セッショントークン</span><input type="password" autoComplete="off"
-      value={token} maxLength={8192} disabled={busy || !!quote || job?.status === 'running'} onChange={e => { setToken(e.target.value); setJob(null); setJobs([]) }} /></label>
+      value={token} maxLength={8192} disabled={busy || !!quote || job?.status === 'running'} onChange={e => { setToken(e.target.value); setJob(null); setJobs([]); setComparisons([]) }} /></label>
     <button className="button" disabled={!token || busy} onClick={() => void run(history)}>このセクションの画像履歴を読み込む</button>
     {!creative?.approvedAt && <p className="hint">画像の見積もり前に「リサーチと企画」で企画と構成を承認してください。</p>}
     <fieldset disabled={busy || !!quote || job?.status === 'running'}>
@@ -257,11 +285,15 @@ export function GenerationPanel({ project, section, apply, retainCutout }: {
       <label className="field"><span>サービス</span><select value={provider} onChange={e => {
         const id = e.target.value as Provider
         setProvider(id)
-        if (!capabilities.providers.find(item => item.id === id)?.edit && operation === 'edit') setOperation('generate')
+        if (!capabilities.providers.find(item => item.id === id)?.edit) {
+          if (operation === 'edit' || operation === 'outpaint') setOperation('generate')
+          setGuide(null); setGuideApproved(false)
+        }
       }}>{capabilities.providers.map(item => <option key={item.id} value={item.id}>{item.model}</option>)}</select></label>
       <label className="field"><span>操作</span><select value={operation} onChange={e => setOperation(e.target.value as GenerationPlan['operation'])}>
         <option value="generate">新規生成・再生成</option><option value="variation">バリエーション</option>
         <option value="edit" disabled={!configured?.edit}>部分修正</option>
+        <option value="outpaint" disabled={!configured?.outpaint}>背景の外側を生成（アウトペインティング）</option>
       </select></label>
       <label className="field"><span>画像の役割</span><select value={role} onChange={e => setRole(e.target.value as GenerationPlan['role'])}>
         {roles.map(item => <option key={item} value={item}>{rolesLabel[item]}</option>)}
@@ -285,6 +317,13 @@ export function GenerationPanel({ project, section, apply, retainCutout }: {
         </select></label>
         <label className="field"><span>商品サイズ（画面高に対する上限） {scale}%</span><input type="range" min={20} max={80} value={scale} onChange={e => setScale(e.target.valueAsNumber)} /></label>
       </details>
+      {configured?.reference && !['edit', 'outpaint'].includes(operation) && <details className="settings">
+        <summary>参考画像の光・構図を参照</summary>
+        <label className="field"><span>生成サービスに送る参考画像</span><input type="file" accept="image/png,image/jpeg,image/webp" onChange={event => { setGuide(fileChange(event)); setGuideApproved(false) }} /></label>
+        {guide && <label className="check"><input type="checkbox" checked={guideApproved} onChange={event => setGuideApproved(event.target.checked)} />参考画像を選択した生成サービスへ送る権限がある</label>}
+      </details>}
+      {operation === 'outpaint' && <label className="field"><span>拡張する元の背景画像</span><input type="file" accept="image/png,image/jpeg,image/webp"
+        onChange={event => setBackground(fileChange(event))} /></label>}
       {operation === 'edit' && <div>
         <label className="field"><span>修正する背景画像</span><input type="file" accept="image/png,image/jpeg,image/webp" onChange={e => { setBackground(fileChange(e)); setMask(null) }} /></label>
         <label className="field"><span>透過 PNG マスク（任意）</span><input type="file" accept="image/png" onChange={e => setMask(fileChange(e))} /></label>
@@ -304,6 +343,7 @@ export function GenerationPanel({ project, section, apply, retainCutout }: {
     {quote && <section>
       <h3>費用の承認</h3>
       <p>{quote.model} · 1枚 · {quote.plan.size} · 上限見積もり {dollars(quote.estimate)}</p>
+      <p className="hint">1回につき1枚。セクションの開始上限は12回で、各案で見積もりと承認が必要です。</p>
       <p className="hint">実料金はプロバイダー側で確認します。キャンセルや失敗時も、送信済みの処理に費用が発生する場合があります。</p>
       <label className="check"><input type="checkbox" checked={approved} onChange={e => setApproved(e.target.checked)} />この見積額での画像生成を承認する</label>
       <div className="pipeline-actions">
@@ -312,6 +352,12 @@ export function GenerationPanel({ project, section, apply, retainCutout }: {
       </div>
     </section>}
     {!!jobs.length && <section><h3>画像候補とジョブ</h3>
+      <button className="button" disabled={busy || !!quote || job?.status === 'running' || jobs.filter(item => item.status === 'succeeded').length < 2}
+        onClick={() => void run(compare)}>完成した生成案を並べて比較</button>
+      {!!comparisons.length && <div className="creative-options">{comparisons.map((candidate, i) => <div key={candidate.job.id}>
+        <ComparedImage image={candidate.image} label={`生成候補 ${i + 1}`} />
+        <button className="button" disabled={busy || !!quote || job?.status === 'running'} onClick={() => setJob(candidate.job)}>候補 {i + 1} の詳細</button>
+      </div>)}</div>}
       {jobs.map(item => <button className="list-button" type="button" key={item.id} onClick={() => setJob(item)} disabled={busy || !!quote || (job?.status === 'running' && item.id !== job.id)}>
         {statuses[item.status]} · {dollars(item.estimate)} <small>{new Date(item.created_at).toLocaleString('ja-JP')}</small>
       </button>)}
@@ -327,6 +373,12 @@ export function GenerationPanel({ project, section, apply, retainCutout }: {
         {!!job.report.warnings.length && <ul className="pipeline-list">{job.report.warnings.map(warning => <li key={warning}>{warning}</li>)}</ul>}
         <div className="pipeline-actions">
           <button className="button" disabled={busy || !capabilities.providers.some(item => item.edit)} onClick={() => void run(() => useBackground(job))}>背景を部分修正</button>
+          <button className="button" disabled={busy || !!quote || !capabilities.providers.some(item => item.outpaint)}
+            onClick={() => void run(() => useBackground(job, 'outpaint'))}>背景の外側を生成</button>
+          <button className="button" disabled={busy || !!quote} onClick={() => void run(async () => {
+            const background = await api(token, 'background&id=' + job.id)
+            editImage(await background.blob())
+          })}>背景を画像編集に取り込む</button>
           <button className="button" disabled={busy || !!quote} onClick={() => {
             setOperation('variation'); setSubject(job.plan.subject); setSize(job.plan.size); setRole(job.plan.role)
             setRevision(job.report?.warnings.join(' ').slice(0, 600) || '同じ照明と配色で別の構図')

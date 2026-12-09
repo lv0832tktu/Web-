@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import { validateEnvironment } from '../environment'
 import { providerConfigs, runProvider, Cancelled } from './providers'
-import { editInputs, renderImage, restoreUnmasked } from './quality'
+import { editInputs, prepareOutpaint, renderImage, restoreUnmasked, verifiedRaster } from './quality'
 import type { Job } from './schema'
 
 const bucket = 'studio-image-results'
@@ -41,7 +41,7 @@ export async function generationSession(request: Request) {
 export type Session = NonNullable<Awaited<ReturnType<typeof generationSession>>>
 export const jobFields = 'id,project_id,status,model,provider,estimate,plan,prompt,created_at,report,failure'
 
-export type ImageInputs = { product?: Buffer; input?: Buffer; mask?: Buffer }
+export type ImageInputs = { product?: Buffer; input?: Buffer; mask?: Buffer; guide?: Buffer }
 
 export async function processGeneration(session: Session, job: Job, inputs: ImageInputs) {
   const { db, owner } = session
@@ -58,8 +58,11 @@ export async function processGeneration(session: Session, job: Job, inputs: Imag
   const paths = [`${directory}/image.webp`, `${directory}/background.webp`]
   try {
     if (!config) throw new Error('provider configuration changed')
-    const prepared = inputs.input && inputs.mask ? await editInputs(inputs.input, inputs.mask, job.plan.size) : null
-    const generated = await runProvider(config, job.plan, job.prompt, prepared ?? {}, {
+    const prepared = inputs.input && inputs.mask ? await editInputs(inputs.input, inputs.mask, job.plan.size)
+      : inputs.input && job.plan.operation === 'outpaint' ? await prepareOutpaint(inputs.input, job.plan.size) : null
+    const guide = inputs.guide && await (await verifiedRaster(inputs.guide)).rotate().resize(1024, 1024,
+      { fit: 'inside', withoutEnlargement: true }).png().toBuffer()
+    const generated = await runProvider(config, job.plan, job.prompt, { ...prepared, guide }, {
       cancelled,
       submitted: async id => {
         const { error } = await update({ provider_job_id: id })

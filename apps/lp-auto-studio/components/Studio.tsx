@@ -17,11 +17,12 @@ import { Inspector } from './Inspector'
 import { Outline } from './Outline'
 import { ResearchPanel } from './ResearchPanel'
 
+const CreativeImagePanel = dynamic(() => import('./CreativeImagePanel').then(module => module.CreativeImagePanel))
 const DesignPanel = dynamic(() => import('./DesignPanel').then(module => module.DesignPanel))
 const DeliveryPanel = dynamic(() => import('./DeliveryPanel').then(module => module.DeliveryPanel))
 const GenerationPanel = dynamic(() => import('./GenerationPanel').then(module => module.GenerationPanel))
 
-type DialogType = 'projects' | 'new' | 'library' | 'history' | 'research' | 'generation' | 'delivery' | 'design'
+type DialogType = 'projects' | 'new' | 'library' | 'history' | 'research' | 'generation' | 'delivery' | 'design' | 'creative-image'
 const lastProjectKey = 'lp-auto-studio-active'
 
 function Dialog({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
@@ -47,6 +48,8 @@ export function Studio() {
   const [drafts, setDrafts] = useState<Project[]>([])
   const [history, setHistory] = useState<Project[]>([])
   const [status, setStatus] = useState('読み込み中')
+  const [editSeed, setEditSeed] = useState<Blob | null>(null)
+  const [revisionSeed, setRevisionSeed] = useState('')
   const [error, setError] = useState('')
   const [exporting, setExporting] = useState(false)
   const pending = useRef<Promise<void>>(Promise.resolve())
@@ -186,10 +189,10 @@ export function Studio() {
     return asset.id
   }
 
-  async function applyGenerated(id: string, file: File, generation: NonNullable<Asset['generation']>, alt: string, license: string) {
+  async function applyGenerated(id: string, file: File, generation: Asset['generation'], alt: string, license: string) {
     const projectId = useEditor.getState().project?.id
     const { asset, thumbnail } = await inspectImage(file, license)
-    const created = { ...asset, source: `クラウド画像生成: ${generation.model}`, generation }
+    const created = { ...asset, source: generation ? `クラウド画像生成: ${generation.model}` : 'スタジオで取り込んだ素材を編集・合成', generation }
     await saveImage(asset.id, file, thumbnail)
     if (useEditor.getState().project?.id !== projectId) throw new Error('適用先のプロジェクトが変わりました。')
     updateProject(current => {
@@ -197,7 +200,7 @@ export function Studio() {
       return {
         ...current,
         assets: { ...current.assets, [asset.id]: created },
-        sections: { ...current.sections, [id]: { ...current.sections[id], assetId: asset.id, alt, fit: 'cover', focalX: 50, focalY: 50 } },
+        sections: { ...current.sections, [id]: { ...current.sections[id], assetId: asset.id, alt, fit: !generation || generation.review.productComposite ? 'contain' : 'cover', focalX: 50, focalY: 50 } },
       }
     })
   }
@@ -290,7 +293,7 @@ export function Studio() {
     if (section?.type !== 'Header' && section?.type !== 'Footer') setPage(section?.page ?? 'index')
     select(id)
   }
-  const dialogTitle = { projects: 'プロジェクトを開く', new: 'プロジェクトを作成', library: 'セクションライブラリ', history: '保存履歴', research: 'リサーチと企画', generation: 'セクションの画像生成', delivery: '納品と品質検査', design: 'デザイン設計とレビュー' }
+  const dialogTitle = { projects: 'プロジェクトを開く', new: 'プロジェクトを作成', library: 'セクションライブラリ', history: '保存履歴', research: 'リサーチと企画', generation: 'セクションの画像生成', delivery: '納品と品質検査', design: 'デザイン設計とレビュー', 'creative-image': '広告画像の編集と合成' }
   return <div className="studio">
     <header className="topbar">
       <div className="brand"><span className="brand-icon"><Layers3 size={21} /></span><h1>LP Auto Studio</h1></div>
@@ -336,7 +339,8 @@ export function Studio() {
           : <div className="canvas-empty"><button className="button" onClick={() => setDialog('library')}>セクションを追加</button></div>}
       </section>
       <Inspector key={'inspector-' + project.id} project={project} section={currentSection} update={changes => { if (selected) edit(selected, changes) }}
-        updateProject={updateProject} upload={upload} action={sectionAction} generate={() => setDialog('generation')}
+        updateProject={updateProject} upload={upload} action={sectionAction} generate={() => { setRevisionSeed(''); setDialog('generation') }}
+        editImage={() => { setEditSeed(null); setDialog('creative-image') }}
         regenerate={() => currentSection && updateProject(current => ({
           ...current, sections: { ...current.sections, [currentSection.id]: composeSection(current, currentSection, true) },
         }))} />
@@ -363,8 +367,12 @@ export function Studio() {
       </div>}
       {dialog === 'design' && project && <DesignPanel project={project} update={updateProject} />}
       {dialog === 'delivery' && project && <DeliveryPanel project={project} update={updateProject} locate={id => { selectSection(id); setDialog(null) }} />}
-      {dialog === 'generation' && project && currentSection && <GenerationPanel project={project} section={currentSection} apply={applyGenerated} retainCutout={retainCutout} />}
-      {dialog === 'research' && project && <ResearchPanel project={project} update={updateProject} addAsset={addResearchAsset} generate={id => { selectSection(id); setDialog('generation') }} />}
+      {dialog === 'creative-image' && project && currentSection && <CreativeImagePanel project={project} section={currentSection} seed={editSeed}
+        apply={(file, alt, license) => applyGenerated(currentSection.id, file, undefined, alt, license)}
+        regenerate={prompt => { setRevisionSeed(prompt); setDialog('generation') }} />}
+      {dialog === 'generation' && project && currentSection && <GenerationPanel project={project} section={currentSection} apply={applyGenerated} retainCutout={retainCutout} initialRevision={revisionSeed}
+        editImage={image => { setEditSeed(image); setDialog('creative-image') }} />}
+      {dialog === 'research' && project && <ResearchPanel project={project} update={updateProject} addAsset={addResearchAsset} generate={id => { selectSection(id); setRevisionSeed(''); setDialog('generation') }} />}
       {dialog === 'history' && <div className="dialog-list">
         {!history.length && <p className="hint">編集すると、以前の保存内容をここから復元できます。</p>}
         {history.map((version, index) => <button key={index} className="list-button" onClick={() => {

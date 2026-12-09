@@ -19,7 +19,7 @@ export async function GET(request: Request) {
   const params = new URL(request.url).searchParams
   const config = generationConfig()
   if (params.has('capabilities')) return json({ enabled: !!config, providers: config?.providers.map(provider => ({
-    id: provider.id, model: provider.model, edit: provider.editing, cost: provider.cost,
+    id: provider.id, model: provider.model, edit: provider.editing, reference: provider.editing, outpaint: provider.editing, cost: provider.cost,
   })) ?? [] })
   const session = await generationSession(request)
   if (!session) return bad('許可された Supabase セッションが必要です。', 401)
@@ -55,7 +55,9 @@ export async function POST(request: Request) {
     if (!parsed.success) return bad('承認済み企画と入力内容を確認してください。')
     const plan = parsed.data
     const provider = session.providers.find(candidate => candidate.id === plan.provider)
-    if (!provider || (plan.operation === 'edit' && (!provider.editing || !plan.revision.trim()))) return bad('選択したサービス・編集条件を確認してください。')
+    if (!provider || (plan.operation === 'edit' && (!provider.editing || !plan.revision.trim())) ||
+      (plan.operation === 'outpaint' && !provider.editing) ||
+      (plan.referenceGuide && (!provider.editing || ['edit', 'outpaint'].includes(plan.operation)))) return bad('選択したサービス・編集条件を確認してください。')
     const { data, error } = await session.db.from('studio_image_jobs')
       .insert({
         owner_id: session.owner, project_id: plan.projectId, provider: provider.id,
@@ -98,7 +100,11 @@ export async function POST(request: Request) {
       const file = form.get(key)
       return file instanceof Blob && file.size ? Buffer.from(await file.arrayBuffer()) : undefined
     }
-    inputs = { product: await read('product'), input: await read('input'), mask: await read('mask') }
+    inputs = { product: await read('product'), input: await read('input'), mask: await read('mask'), guide: await read('guide') }
+    if (!!job.plan.referenceGuide !== !!inputs.guide || (inputs.guide && form.get('referenceApproved') !== 'yes')) {
+      return bad('生成サービスに送る参考画像と利用許諾を確認してください。')
+    }
+    if (inputs.guide) await verifiedRaster(inputs.guide)
     if (job.plan.package !== !!inputs.product) return bad('合成する透過商品画像を確認してください。')
     if (inputs.product) {
       const image = await verifiedRaster(inputs.product, true)
@@ -107,16 +113,19 @@ export async function POST(request: Request) {
     if (job.plan.operation === 'edit') {
       if (!inputs.input || !inputs.mask) return bad('背景画像と同寸の透過 PNG マスクが必要です。')
       await editInputs(inputs.input, inputs.mask, job.plan.size)
+    } else if (job.plan.operation === 'outpaint') {
+      if (!inputs.input || inputs.mask || inputs.guide) return bad('拡張する元の背景画像を選択してください。')
+      await verifiedRaster(inputs.input)
     } else if (inputs.input || inputs.mask) return bad('入力画像は部分修正で使用してください。')
   } catch (error) {
     return error instanceof RangeError ? bad('画像の転送容量は合計 4.2 MB までです。', 413)
       : bad('透過画像・マスクの形式、背景との寸法、容量を確認してください。')
   }
-  const { data: reserved, error } = await db.rpc('studio_reserve_generation', {
+  const { data: reserved, error } = await db.rpc('studio_reserve_creative_generation', {
     p_owner: owner, p_job: job.id, p_job_cap: session.limits.job,
     p_project_cap: session.limits.project, p_daily_cap: session.limits.daily,
   })
-  if (error || !reserved) return bad('予算、見積もり期限、または実行中のジョブを確認してください。', 409)
+  if (error || !reserved) return bad('予算・セクションの実行回数（最大12回）・見積もり期限・実行中のジョブを確認してください。', 409)
   after(() => processGeneration(session, job, inputs))
   return json({ id: job.id, status: 'running' }, 202)
 }

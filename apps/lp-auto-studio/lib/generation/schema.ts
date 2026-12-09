@@ -2,11 +2,12 @@ import { z } from 'zod'
 import { creativeSchema } from '../research/schema'
 
 export const sizes = ['1536x1024', '1024x1024', '1024x1536'] as const
-export const roles = ['hero', 'still-life', 'ingredient', 'texture', 'lifestyle', 'portrait', 'background', 'illustration'] as const
+export const roles = ['hero', 'still-life', 'ingredient', 'texture', 'lifestyle', 'portrait', 'background', 'illustration', 'luxury-background', 'liquid', 'usage', 'scientific', 'decorative'] as const
 export const generationPlan = z.object({
   projectId: z.uuid(), sectionId: z.uuid(),
   provider: z.enum(['openai', 'replicate']),
-  operation: z.enum(['generate', 'edit', 'variation']),
+  operation: z.enum(['generate', 'edit', 'variation', 'outpaint']),
+  referenceGuide: z.boolean().optional(),
   size: z.enum(sizes), role: z.enum(roles),
   project: z.string().trim().min(1).max(120),
   subject: z.string().trim().min(1).max(1000),
