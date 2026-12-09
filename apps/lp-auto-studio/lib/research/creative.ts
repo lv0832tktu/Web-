@@ -82,10 +82,11 @@ export function applyCreative(project: Project, creative: Creative): Project {
     }
     return section
   })
-  // Preserve unplanned content and anchors before the closing action.
+  // Preserve unplanned content and anchors before the closing action when the outline includes the existing navigation.
   const end = arranged.at(-1)?.type === 'Footer' ? arranged.pop() : undefined
   const closingAction = arranged.findLastIndex(section => section.type === 'CTA')
-  arranged.splice(closingAction < 0 ? arranged.length : closingAction, 0, ...pool)
+  const unplannedNavigation = pool.some(section => section.type === 'Header' || section.type === 'Footer')
+  arranged.splice(closingAction < 0 || unplannedNavigation ? arranged.length : closingAction, 0, ...pool)
   const sections = end ? [...arranged, end] : arranged
   if (sections.length > 100) return project
   return {

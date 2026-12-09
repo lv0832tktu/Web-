@@ -46,6 +46,11 @@ test('product context produces distinct creative structure and requires approval
   const published = applyCreative(project, { ...nursery, approvedAt: new Date().toISOString() })
   expect(published.order).toEqual(expect.arrayContaining(project.order))
   expect(published.order.map(id => published.sections[id].type)).toContain('IngredientFeature')
+  const customOutline = { ...nursery, outline: ['Header', 'Hero', 'CTA'], approvedAt: new Date().toISOString() }
+  const withExistingFooter = applyCreative(project, customOutline)
+  expect(withExistingFooter.order.at(-1)).toBe(project.order.at(-1))
+  const withClosingAction = applyCreative(project, { ...customOutline, outline: [...customOutline.outline, 'Footer'] })
+  expect(withClosingAction.order.slice(-3).map(id => withClosingAction.sections[id].type)).toEqual(['BrandStory', 'CTA', 'Footer'])
 })
 
 
