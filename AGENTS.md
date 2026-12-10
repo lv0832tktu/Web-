@@ -22,6 +22,8 @@
 | Webサイト・ホームページ | `genres/03-website` | corporate（4ページ） |
 | UI/UXデザイン | `genres/04-uiux` | app-prototype / dashboard |
 
+商品名と添付画像から商品ページを作る依頼では、通常のLP制作手順と合わせて [商品ページの制作手順](genres/02-lp/PRODUCT-PAGE.md) を使う。
+
 ## 1. ワークフロー（この順番を守る）
 
 ```bash
