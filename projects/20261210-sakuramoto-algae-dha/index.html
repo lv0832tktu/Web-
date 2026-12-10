@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="藻オイルをDHAの原料に使用したレモン風味の栄養補助食品。藻オイル DHAの商品情報をご紹介します。">
+  <title>藻オイル DHA｜櫻本株式会社</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--c-bg); color: var(--c-text); font: 1rem/1.8 system-ui, sans-serif; }
+    a { color: inherit; }
+    a:focus-visible, summary:focus-visible { outline: 3px solid var(--c-primary); outline-offset: 4px; }
+    .wrap { width: min(100% - 3rem, 72rem); margin-inline: auto; }
+    header .wrap { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem 1.5rem; min-height: 5rem; padding-block: .65rem; }
+    .brand { font-weight: 750; letter-spacing: .12em; }
+    nav { display: flex; gap: 1.25rem; font-size: .875rem; }
+    nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+    nav a:hover { text-decoration: underline; }
+    h1, h2 { font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-weight: 650; line-height: 1.16; margin: 0; }
+    h1 { font-size: clamp(2.6rem, 5.2vw, 5rem); letter-spacing: -.035em; }
+    h2 { font-size: clamp(2rem, 3.1vw, 3rem); }
+    p { margin: 0; }
+    .hero { background: var(--c-surface); }
+    .hero .wrap { display: grid; grid-template-columns: 1fr 1fr; align-items: center; min-height: 30rem; gap: 2.5rem; padding-block: 3rem; }
+    .category { margin-bottom: 1.25rem; color: var(--c-primary); font-weight: 700; letter-spacing: .14em; }
+    .lead { margin-block: 1.7rem 2rem; max-width: 34ch; font-size: 1.12rem; }
+    .button { display: inline-grid; place-items: center; min-height: 52px; padding-inline: 1.6rem; background: var(--c-accent); color: var(--c-on-primary); text-decoration: none; font-weight: 750; }
+    .button:hover { background: var(--c-primary); }
+    .subtitle { margin-top: 1.1rem; font-size: clamp(1.35rem, 2.5vw, 2.15rem); line-height: 1.45; font-weight: 650; }
+    .hero-art { position: relative; margin: 0; overflow: hidden; aspect-ratio: 1.05; background: var(--c-bg); border-radius: 2px 88px 2px 2px; }
+    .hero-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 65% center; }
+    .hero-art figcaption { position: absolute; left: 1rem; bottom: 1rem; padding: .35rem .75rem; background: var(--c-bg); color: var(--c-text); font-size: .8rem; }
+    .section { padding-block: clamp(2.75rem, 5.5vw, 5rem); }
+    .section + .section { border-top: 1px solid var(--rule); }
+    .features { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 2.25rem; gap: 1.75rem; }
+    .features article { border-top: 2px solid var(--c-primary); padding-top: 1rem; }
+    h3 { margin: 0 0 .5rem; font-size: 1.15rem; }
+    .split { display: grid; grid-template-columns: minmax(12rem, .7fr) 1.3fr; gap: 2rem; }
+    dl { margin: 0; }
+    dl div { display: grid; grid-template-columns: minmax(6rem, 1fr) 2fr; gap: 1rem; padding-block: .9rem; border-bottom: 1px solid var(--rule); }
+    dt { font-weight: 700; }
+    dd { margin: 0; }
+    details { border-bottom: 1px solid var(--rule); }
+    summary { cursor: pointer; min-height: 44px; padding-block: .8rem; font-weight: 700; }
+    details p { padding: 0 0 1rem 1rem; }
+    footer { padding-block: 2rem; background: var(--c-surface); }
+    @media (max-width: 660px) {
+      .wrap { width: calc(100% - 2rem); }
+      .hero .wrap, .features, .split { grid-template-columns: 1fr; }
+      .hero .wrap { min-height: auto; gap: 1.75rem; }
+      .hero-art { aspect-ratio: 1.55; border-top-right-radius: 48px; }
+      .features, .split { gap: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <span class="brand">櫻本株式会社</span>
+      <nav aria-label="商品ページ"><a href="#details">商品情報</a><a href="#faq">よくある質問</a></nav>
+    </div>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="product">
+      <div class="wrap">
+        <div>
+          <p class="category">栄養補助食品</p>
+          <h1 id="product">藻オイル DHA</h1>
+          <p class="subtitle">藻から生まれたDHA。<br>すっきり、レモン風味。</p>
+          <p class="lead">DHAの原料に藻オイルを使用。ビタミンEを配合したオメガ3サプリメントです。</p>
+          <a class="button" href="#details">商品情報を見る</a>
+        </div>
+        <figure class="hero-art">
+          <img src="lemon.webp" width="1200" height="800" alt="" fetchpriority="high">
+          <figcaption>レモン風味のイメージ</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="wrap section" aria-labelledby="features">
+      <h2 id="features">商品の特徴</h2>
+      <div class="features">
+        <article><h3>藻オイル由来のDHA</h3><p>DHAの原料に藻オイルを使用。DHAはオメガ3脂肪酸の一種です。</p></article>
+        <article><h3>レモン風味</h3><p>藻オイル由来のDHAを、レモン風味に仕立てています。</p></article>
+        <article><h3>ビタミンE配合</h3><p>藻オイル由来のDHAとあわせて、ビタミンEを配合しています。</p></article>
+      </div>
+    </section>
+    <section class="wrap section split" id="details" aria-labelledby="spec">
+      <h2 id="spec">商品情報</h2>
+      <dl>
+        <div><dt>商品名</dt><dd>藻オイル DHA</dd></div>
+        <div><dt>区分</dt><dd>栄養補助食品</dd></div>
+        <div><dt>DHAの由来</dt><dd>藻オイル</dd></div>
+        <div><dt>風味</dt><dd>レモン風味</dd></div>
+        <div><dt>配合成分</dt><dd>ビタミンE</dd></div>
+      </dl>
+    </section>
+    <section class="wrap section split" id="faq" aria-labelledby="questions">
+      <h2 id="questions">よくある質問</h2>
+      <div>
+        <details><summary>DHAの原料は何ですか？</summary><p>DHAの原料は藻オイルです。</p></details>
+        <details><summary>どのような風味ですか？</summary><p>レモン風味です。</p></details>
+        <details><summary>摂取量の目安はどこで確認できますか？</summary><p>お召し上がりになる前に、商品パッケージに記載された目安量と注意事項をご確認ください。</p></details>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap brand">櫻本株式会社</div></footer>
+</body>
+</html>
